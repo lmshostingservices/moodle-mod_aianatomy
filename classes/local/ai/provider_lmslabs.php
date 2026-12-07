@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 namespace mod_aianatomy\local\ai;
 
 use mod_aianatomy\local\credentials;
@@ -119,7 +120,10 @@ class provider_lmslabs implements provider {
             return ['state' => 'done', 'text' => \mod_aianatomy\byok::text((string)$job->body), 'credits' => '0', 'balance' => ''];
         }
         [$status, $headers, $body] = lmslabs::send(
-            'POST', endpoints::text(), $job->body, 'application/json',
+            'POST',
+            endpoints::text(),
+            $job->body,
+            'application/json',
             $job->idemkey
         );
         $o = lmslabs::outcome($status, $headers, $body, 'ai');

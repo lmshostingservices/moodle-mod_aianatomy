@@ -100,14 +100,17 @@ class start_attempt extends base {
                                         'token' => new external_value(PARAM_ALPHANUM, 'Pin token'),
                                         'node' => new external_value(PARAM_ALPHANUMEXT, 'Model node'),
                                         'anchor' => new external_multiple_structure(
-                                            new external_value(PARAM_FLOAT, 'Coordinate'), 'Anchor',
+                                            new external_value(PARAM_FLOAT, 'Coordinate'),
+                                            'Anchor',
                                             VALUE_OPTIONAL
                                         ),
                                         'labelpos' => new external_single_structure(
                                             [
                                                 'x' => new external_value(PARAM_FLOAT, 'x'),
                                                 'y' => new external_value(PARAM_FLOAT, 'y'),
-                                            ], 'Label position', VALUE_OPTIONAL
+                                            ],
+                                            'Label position',
+                                            VALUE_OPTIONAL
                                         ),
                                         'number' => new external_value(PARAM_INT, 'Number'),
                                         'colour' => new external_value(PARAM_TEXT, 'Colour'),
@@ -157,7 +160,9 @@ class start_attempt extends base {
                                         ),
                                         'voice' => self::voice_item_structure(),
                                     ]
-                                ), 'Practice: facts shown after a correct label', VALUE_OPTIONAL
+                                ),
+                                'Practice: facts shown after a correct label',
+                                VALUE_OPTIONAL
                             ),
                         ]
                     )
@@ -173,7 +178,8 @@ class start_attempt extends base {
                             'voice' => self::voice_item_structure(),
                             'voiceoptions' => new external_multiple_structure(
                                 self::voice_item_structure(VALUE_REQUIRED),
-                                'Options, in display order', VALUE_OPTIONAL
+                                'Options, in display order',
+                                VALUE_OPTIONAL
                             ),
                             'voicefeedback' => self::voice_item_structure(),
                         ]

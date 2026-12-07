@@ -173,8 +173,10 @@ class generator {
     public static function questions_prompt(stdClass $instance, string $structureid, int $count = 3): string {
         global $DB;
         $row = $DB->get_record(
-            'aianatomy_structure', ['aianatomyid' => $instance->id, 'structureid' => $structureid],
-            '*', MUST_EXIST
+            'aianatomy_structure',
+            ['aianatomyid' => $instance->id, 'structureid' => $structureid],
+            '*',
+            MUST_EXIST
         );
         $approved = [];
         foreach (manager::content($row) as $k => $v) {
@@ -205,7 +207,7 @@ class generator {
      */
     public static function parse_json(string $text): array {
         $text = trim($text);
-        if (preg_match('/```(?:json)?\s*(.*?)```/is', $text, $m)) {
+        if (preg_match('/\x60{3}(?:json)?\s*(.*?)\x60{3}/is', $text, $m)) {
             $text = trim($m[1]);
         }
         $data = json_decode($text, true);
@@ -236,14 +238,23 @@ class generator {
      * @param callable $onresult fn(string $text, array $meta): array
      * @return array ['pending' => false] + $onresult's result + credits/balance, or ['pending' => true, 'retryafter']
      */
-    protected static function run(stdClass $instance, \context $context, string $operation, string $target,
-            callable $build, callable $onresult): array {
+    protected static function run(
+        stdClass $instance,
+        \context $context,
+        string $operation,
+        string $target,
+        callable $build,
+        callable $onresult
+    ): array {
         $provider = self::provider();
         if (!$provider) {
             throw new moodle_exception('ainotconfigured', 'mod_aianatomy');
         }
         $job = jobs::start(
-            (int)$instance->id, $operation, $target, function () use ($build, $provider, $operation, $context) {
+            (int)$instance->id,
+            $operation,
+            $target,
+            function () use ($build, $provider, $operation, $context) {
                 [$system, $prompt, $source, $meta] = $build();
                 return [$provider->body($operation, $system, $prompt, $source, $context), $meta];
             }
@@ -288,12 +299,18 @@ class generator {
      */
     public static function generate_content(stdClass $instance, \context $context, string $structureid, int $userid): array {
         return self::run(
-            $instance, $context, 'content', $structureid,
+            $instance,
+            $context,
+            'content',
+            $structureid,
             fn() => [self::system_prompt(), self::content_prompt($instance, $structureid), null, null],
             function (string $text) use ($instance, $structureid) {
                 $draft = pack::clean_content(self::parse_json($text));
                 manager::store_draft(
-                    $instance, $structureid, $draft, (new provider_lmslabs())->get_model_name(),
+                    $instance,
+                    $structureid,
+                    $draft,
+                    (new provider_lmslabs())->get_model_name(),
                     language::normalise($instance->language ?? 'en')
                 );
                 return ['draft' => $draft];
@@ -310,10 +327,17 @@ class generator {
      * @param int $userid
      * @return array ['pending' => bool, 'retryafter' => int, 'questions' => array]
      */
-    public static function generate_questions(stdClass $instance, \context $context, string $structureid,
-            int $userid): array {
+    public static function generate_questions(
+        stdClass $instance,
+        \context $context,
+        string $structureid,
+        int $userid
+    ): array {
         return self::run(
-            $instance, $context, 'questions', $structureid,
+            $instance,
+            $context,
+            'questions',
+            $structureid,
             fn() => [self::system_prompt(), self::questions_prompt($instance, $structureid, 3), null, null],
             function (string $text) use ($instance, $structureid) {
                 $data = self::parse_json($text);
@@ -332,10 +356,15 @@ class generator {
      * @param stdClass $instance
      * @param string $structureid
      * @param array $questions
+     * @param string|null $lang language of the questions (default: the activity language)
      * @return array exported questions
      */
-    public static function store_questions(stdClass $instance, string $structureid, array $questions,
-            ?string $lang = null): array {
+    public static function store_questions(
+        stdClass $instance,
+        string $structureid,
+        array $questions,
+        ?string $lang = null
+    ): array {
         $out = [];
         $lang = $lang ?? language::normalise($instance->language ?? 'en');
         foreach (array_slice($questions, 0, 10) as $q) {
@@ -344,7 +373,8 @@ class generator {
             }
             try {
                 $out[] = manager::save_question(
-                    $instance, [
+                    $instance,
+                    [
                         'structureid' => $structureid,
                         'kind' => (string)($q['kind'] ?? 'function'),
                         'text' => (string)($q['text'] ?? ''),
@@ -353,7 +383,8 @@ class generator {
                         'explanation' => (string)($q['explanation'] ?? ''),
                         'status' => 'draft',
                         'lang' => $lang,
-                    ], true
+                    ],
+                    true
                 );
             } catch (moodle_exception $e) {
                 continue;
@@ -380,8 +411,10 @@ class generator {
             throw new moodle_exception('invalidstructure', 'mod_aianatomy');
         }
         $row = $DB->get_record(
-            'aianatomy_structure', ['aianatomyid' => $instance->id, 'structureid' => $structureid],
-            '*', MUST_EXIST
+            'aianatomy_structure',
+            ['aianatomyid' => $instance->id, 'structureid' => $structureid],
+            '*',
+            MUST_EXIST
         );
         $target = language::normalise($instance->language ?? 'en');
         $from = language::english_name($row->contentlang ?: 'en');
@@ -396,8 +429,10 @@ class generator {
         $refs = [];
         foreach (manager::get_questions($instance->id, true) as $q) {
             $options = array_values(json_decode($q->options, true) ?: []);
-            if ($q->structureid !== $structureid || !language::same($q->lang ?? 'en', $row->contentlang ?: 'en')
-                    || count($options) !== 4 || count(array_unique($options)) !== 4 || count($questions) >= 10) {
+            if (
+                $q->structureid !== $structureid || !language::same($q->lang ?? 'en', $row->contentlang ?: 'en')
+                    || count($options) !== 4 || count(array_unique($options)) !== 4 || count($questions) >= 10
+            ) {
                 continue;
             }
             $ref = count($questions) + 1;
@@ -437,11 +472,18 @@ class generator {
      * @param int $userid
      * @return array ['pending' => bool, 'retryafter' => int, 'content' => array, 'name' => string, 'questions' => array]
      */
-    public static function translate_structure(stdClass $instance, \context $context, string $structureid,
-            int $userid): array {
+    public static function translate_structure(
+        stdClass $instance,
+        \context $context,
+        string $structureid,
+        int $userid
+    ): array {
         $target = language::normalise($instance->language ?? 'en');
         return self::run(
-            $instance, $context, 'translation', $structureid,
+            $instance,
+            $context,
+            'translation',
+            $structureid,
             function () use ($instance, $structureid) {
                 [$prompt, $source, $meta] = self::translate_request($instance, $structureid);
                 return [self::system_prompt(), $prompt, $source, $meta];
@@ -481,7 +523,10 @@ class generator {
     public static function translate_groups(stdClass $instance, \context $context, int $userid): array {
         $pack = pack::get($instance->pack);
         return self::run(
-            $instance, $context, 'grouptranslation', '_groups',
+            $instance,
+            $context,
+            'grouptranslation',
+            '_groups',
             function () use ($instance, $pack) {
                 $to = language::english_name($instance->language ?? 'en');
                 $source = [];
@@ -502,7 +547,9 @@ class generator {
                 global $DB;
                 $out = manager::clean_grouptext($pack, self::parse_json($text));
                 $DB->set_field(
-                    'aianatomy', 'grouptext', json_encode($out, JSON_UNESCAPED_UNICODE),
+                    'aianatomy',
+                    'grouptext',
+                    json_encode($out, JSON_UNESCAPED_UNICODE),
                     ['id' => $instance->id]
                 );
                 return ['groups' => $out];

@@ -161,7 +161,12 @@ export default class Overlay {
             col.forEach((e, i) => {
                 const span = narrow ? 0.58 : 0.74;
                 const y = n === 1 ? 0.45 : 0.16 + (span * i) / (n - 1);
-                const x = narrow ? (side === 'l' ? 0.02 : rightEdge - 0.4) : (side === 'l' ? 0.03 : rightEdge - 0.23);
+                let x;
+                if (narrow) {
+                    x = side === 'l' ? 0.02 : rightEdge - 0.4;
+                } else {
+                    x = side === 'l' ? 0.03 : rightEdge - 0.23;
+                }
                 e.it.pos = {x, y};
                 e.it.auto = true;
             });
@@ -196,7 +201,12 @@ export default class Overlay {
             const by = Math.max(4, Math.min(h - bh - 4, pos.y * h - bh / 2));
             it.box.style.transform = `translate(${bx}px, ${by}px)`;
             // Leader line from the nearest box edge to the anchor dot.
-            const sx = p.x < bx ? bx : (p.x > bx + bw ? bx + bw : bx + bw / 2);
+            let sx = bx + bw / 2;
+            if (p.x < bx) {
+                sx = bx;
+            } else if (p.x > bx + bw) {
+                sx = bx + bw;
+            }
             const sy = by + bh / 2;
             const mx = (sx + p.x) / 2;
             it.line.setAttribute('d', `M${sx},${sy} C${mx},${sy} ${mx},${p.y} ${p.x},${p.y}`);

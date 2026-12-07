@@ -44,7 +44,8 @@ class provider implements
      */
     public static function get_metadata(collection $collection): collection {
         $collection->add_database_table(
-            'aianatomy_attempt', [
+            'aianatomy_attempt',
+            [
                 'userid' => 'privacy:metadata:attempt:userid',
                 'attempt' => 'privacy:metadata:attempt:attempt',
                 'mode' => 'privacy:metadata:attempt:mode',
@@ -55,42 +56,53 @@ class provider implements
                 'quizcorrect' => 'privacy:metadata:attempt:quizcorrect',
                 'grade' => 'privacy:metadata:attempt:grade',
                 'duration' => 'privacy:metadata:attempt:duration',
-            ], 'privacy:metadata:attempt'
+            ],
+            'privacy:metadata:attempt'
         );
         $collection->add_database_table(
-            'aianatomy_response', [
+            'aianatomy_response',
+            [
                 'kind' => 'privacy:metadata:response:kind',
                 'structureid' => 'privacy:metadata:response:structureid',
                 'answer' => 'privacy:metadata:response:answer',
                 'correct' => 'privacy:metadata:response:correct',
                 'tries' => 'privacy:metadata:response:tries',
                 'timecreated' => 'privacy:metadata:response:timecreated',
-            ], 'privacy:metadata:response'
+            ],
+            'privacy:metadata:response'
         );
         $collection->add_database_table(
-            'aianatomy_mastery', [
+            'aianatomy_mastery',
+            [
                 'userid' => 'privacy:metadata:mastery:userid',
                 'structureid' => 'privacy:metadata:mastery:structureid',
                 'correct' => 'privacy:metadata:mastery:correct',
                 'wrong' => 'privacy:metadata:mastery:wrong',
                 'timemodified' => 'privacy:metadata:mastery:timemodified',
-            ], 'privacy:metadata:mastery'
+            ],
+            'privacy:metadata:mastery'
         );
         $collection->add_database_table(
-            'aianatomy_structure', [
+            'aianatomy_structure',
+            [
                 'approvedby' => 'privacy:metadata:structure:approvedby',
                 'timeapproved' => 'privacy:metadata:structure:timeapproved',
-            ], 'privacy:metadata:structure'
+            ],
+            'privacy:metadata:structure'
         );
         $collection->add_external_location_link(
-            'lmslabs', [
+            'lmslabs',
+            [
                 'prompt' => 'privacy:metadata:lmslabs:prompt',
-            ], 'privacy:metadata:lmslabs'
+            ],
+            'privacy:metadata:lmslabs'
         );
         $collection->add_external_location_link(
-            'lmslabs_tts', [
+            'lmslabs_tts',
+            [
                 'text' => 'privacy:metadata:lmslabs_tts:text',
-            ], 'privacy:metadata:lmslabs_tts'
+            ],
+            'privacy:metadata:lmslabs_tts'
         );
         $collection->add_subsystem_link('core_grades', [], 'privacy:metadata:core_grades');
         return $collection;
@@ -111,15 +123,18 @@ class provider implements
         $contextlist = new contextlist();
         $contextlist->add_from_sql(
             $base . " JOIN {aianatomy_attempt} a ON a.aianatomyid = cm.instance
-                                             WHERE a.userid = :userid", $params
+                                             WHERE a.userid = :userid",
+            $params
         );
         $contextlist->add_from_sql(
             $base . " JOIN {aianatomy_mastery} ms ON ms.aianatomyid = cm.instance
-                                             WHERE ms.userid = :userid", $params
+                                             WHERE ms.userid = :userid",
+            $params
         );
         $contextlist->add_from_sql(
             $base . " JOIN {aianatomy_structure} s ON s.aianatomyid = cm.instance
-                                             WHERE s.approvedby = :userid", $params
+                                             WHERE s.approvedby = :userid",
+            $params
         );
         return $contextlist;
     }
@@ -137,16 +152,22 @@ class provider implements
         $params = ['modname' => 'aianatomy', 'cmid' => $context->instanceid];
         $base = "FROM {course_modules} cm JOIN {modules} m ON m.id = cm.module AND m.name = :modname";
         $userlist->add_from_sql(
-            'userid', "SELECT a.userid $base
-            JOIN {aianatomy_attempt} a ON a.aianatomyid = cm.instance WHERE cm.id = :cmid", $params
+            'userid',
+            "SELECT a.userid $base
+            JOIN {aianatomy_attempt} a ON a.aianatomyid = cm.instance WHERE cm.id = :cmid",
+            $params
         );
         $userlist->add_from_sql(
-            'userid', "SELECT ms.userid $base
-            JOIN {aianatomy_mastery} ms ON ms.aianatomyid = cm.instance WHERE cm.id = :cmid", $params
+            'userid',
+            "SELECT ms.userid $base
+            JOIN {aianatomy_mastery} ms ON ms.aianatomyid = cm.instance WHERE cm.id = :cmid",
+            $params
         );
         $userlist->add_from_sql(
-            'approvedby', "SELECT s.approvedby $base
-            JOIN {aianatomy_structure} s ON s.aianatomyid = cm.instance WHERE cm.id = :cmid AND s.approvedby > 0", $params
+            'approvedby',
+            "SELECT s.approvedby $base
+            JOIN {aianatomy_structure} s ON s.aianatomyid = cm.instance WHERE cm.id = :cmid AND s.approvedby > 0",
+            $params
         );
     }
 
@@ -167,10 +188,13 @@ class provider implements
                 continue;
             }
             $attempts = [];
-            foreach ($DB->get_records(
-                'aianatomy_attempt', ['aianatomyid' => $cm->instance, 'userid' => $user->id],
-                'mode, attempt'
-            ) as $a) {
+            foreach (
+                $DB->get_records(
+                    'aianatomy_attempt',
+                    ['aianatomyid' => $cm->instance, 'userid' => $user->id],
+                    'mode, attempt'
+                ) as $a
+            ) {
                 $responses = $DB->get_records('aianatomy_response', ['attemptid' => $a->id], 'id');
                 $attempts[] = (object)[
                     'attempt' => $a->attempt,
@@ -191,7 +215,8 @@ class provider implements
                                 'correct' => transform::yesno($r->correct),
                                 'tries' => $r->tries,
                                 'timecreated' => transform::datetime($r->timecreated),
-                            ], $responses
+                            ],
+                            $responses
                         )
                     ),
                 ];
@@ -203,7 +228,8 @@ class provider implements
                         'correct' => $m->correct,
                         'wrong' => $m->wrong,
                         'timemodified' => transform::datetime($m->timemodified),
-                    ], $DB->get_records('aianatomy_mastery', ['aianatomyid' => $cm->instance, 'userid' => $user->id])
+                    ],
+                    $DB->get_records('aianatomy_mastery', ['aianatomyid' => $cm->instance, 'userid' => $user->id])
                 )
             );
             $approved = array_values(
@@ -211,7 +237,8 @@ class provider implements
                     fn($s) => (object)[
                         'structure' => $s->structureid,
                         'timeapproved' => transform::datetime($s->timeapproved),
-                    ], $DB->get_records('aianatomy_structure', ['aianatomyid' => $cm->instance, 'approvedby' => $user->id])
+                    ],
+                    $DB->get_records('aianatomy_structure', ['aianatomyid' => $cm->instance, 'approvedby' => $user->id])
                 )
             );
             if (!$attempts && !$mastery && !$approved) {
@@ -242,7 +269,10 @@ class provider implements
         foreach ($userids as $userid) {
             \mod_aianatomy\local\manager::delete_user_data($instanceid, (int)$userid);
             $DB->set_field(
-                'aianatomy_structure', 'approvedby', 0, ['aianatomyid' => $instanceid,
+                'aianatomy_structure',
+                'approvedby',
+                0,
+                ['aianatomyid' => $instanceid,
                 'approvedby' => $userid]
             );
         }

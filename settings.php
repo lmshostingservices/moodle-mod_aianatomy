@@ -31,19 +31,23 @@ if ($ADMIN->fulltree) {
     $settingsurl = new moodle_url('/admin/settings.php', ['section' => 'modsettingaianatomy']);
     $access = s(
         get_string(
-            'act_settings_status', 'mod_aianatomy',
+            'act_settings_status',
+            'mod_aianatomy',
             get_string('act_status_' . $unlockstate['status'], 'mod_aianatomy')
         )
     );
     $access .= ' ' . html_writer::tag(
-        'button', get_string('act_check', 'mod_aianatomy'), [
+        'button',
+        get_string('act_check', 'mod_aianatomy'),
+        [
             'type' => 'submit', 'name' => 'action', 'value' => 'check',
             'formaction' => $actionurl->out(false), 'formmethod' => 'post', 'class' => 'btn btn-secondary btn-sm',
         ]
     );
     $access .= ' ' . html_writer::link(
         new moodle_url($settingsurl, ['unlockreview' => 1]),
-        get_string('act_unlock', 'mod_aianatomy'), ['class' => 'btn btn-secondary btn-sm']
+        get_string('act_unlock', 'mod_aianatomy'),
+        ['class' => 'btn btn-secondary btn-sm']
     );
     if (optional_param('unlockreview', 0, PARAM_BOOL)) {
         // Only an explicit review performs the free remote check. Confirmation is bound to the live ZIP and price.
@@ -51,9 +55,12 @@ if ($ADMIN->fulltree) {
         if ($review['canbuy'] && $review['release']['price'] === 50) {
             $release = $review['release'];
             $access .= html_writer::tag(
-                'p', s(
+                'p',
+                s(
                     get_string(
-                        'act_confirm', 'mod_aianatomy', (object)[
+                        'act_confirm',
+                        'mod_aianatomy',
+                        (object)[
                             'price' => 50,
                             'balance' => !empty($review['state']['unlimited'])
                                 ? get_string('act_balance_unlimited', 'mod_aianatomy')
@@ -65,13 +72,16 @@ if ($ADMIN->fulltree) {
             );
             foreach (['confirm' => 1, 'expected' => 50, 'sha' => $release['sha']] as $name => $value) {
                 $access .= html_writer::empty_tag(
-                    'input', [
+                    'input',
+                    [
                         'type' => 'hidden', 'name' => $name, 'value' => $value,
                     ]
                 );
             }
             $access .= html_writer::tag(
-                'button', get_string('act_confirmbutton', 'mod_aianatomy', 50), [
+                'button',
+                get_string('act_confirmbutton', 'mod_aianatomy', 50),
+                [
                     'type' => 'submit', 'name' => 'action', 'value' => 'unlock',
                     'formaction' => $actionurl->out(false), 'formmethod' => 'post', 'class' => 'btn btn-primary',
                 ]
@@ -83,20 +93,23 @@ if ($ADMIN->fulltree) {
                         'act_blocked_' . ($review['blocked'] ?: 'release'),
                         'mod_aianatomy'
                     )
-                ), 'alert alert-warning'
+                ),
+                'alert alert-warning'
             );
         }
     }
     $settings->add(
         new admin_setting_heading(
-            'mod_aianatomy/activationheading', get_string('activation', 'mod_aianatomy'),
+            'mod_aianatomy/activationheading',
+            get_string('activation', 'mod_aianatomy'),
             html_writer::div($access, $unlockstate['status'] === 'unlocked' ? 'alert alert-success' : 'alert alert-info')
         )
     );
 
     $settings->add(
         new admin_setting_heading(
-            'mod_aianatomy/aiheading', get_string('aisettings', 'mod_aianatomy'),
+            'mod_aianatomy/aiheading',
+            get_string('aisettings', 'mod_aianatomy'),
             get_string('aisettings_desc', 'mod_aianatomy')
         )
     );
@@ -129,7 +142,8 @@ if ($ADMIN->fulltree) {
     }
     $settings->add(
         new admin_setting_heading(
-            'mod_aianatomy/credentialstatus', get_string('credentials', 'mod_aianatomy'),
+            'mod_aianatomy/credentialstatus',
+            get_string('credentials', 'mod_aianatomy'),
             $ownai . html_writer::div(
                 s($status) . ' ' . $configlink,
                 $source === 'missing' && !$ownai ? 'alert alert-warning' : 'alert alert-info'
@@ -139,9 +153,12 @@ if ($ADMIN->fulltree) {
     // The LMS Labs endpoints are built in (see \mod_aianatomy\local\ai\endpoints); shown here for information.
     $settings->add(
         new admin_setting_heading(
-            'mod_aianatomy/endpoints', get_string('lmslabs_endpoints', 'mod_aianatomy'),
+            'mod_aianatomy/endpoints',
+            get_string('lmslabs_endpoints', 'mod_aianatomy'),
             get_string(
-                'lmslabs_endpoints_desc', 'mod_aianatomy', (object)[
+                'lmslabs_endpoints_desc',
+                'mod_aianatomy',
+                (object)[
                     'text' => s(\mod_aianatomy\local\ai\endpoints::text()),
                     'speech' => s(\mod_aianatomy\local\ai\endpoints::speech()),
                 ]
@@ -151,33 +168,45 @@ if ($ADMIN->fulltree) {
     $settings->add(
         new admin_setting_configcheckbox(
             'mod_aianatomy/lmslabs_useown',
-            get_string('lmslabs_useown', 'mod_aianatomy'), get_string('lmslabs_useown_desc', 'mod_aianatomy'), 0
+            get_string('lmslabs_useown', 'mod_aianatomy'),
+            get_string('lmslabs_useown_desc', 'mod_aianatomy'),
+            0
         )
     );
     $settings->add(
         new admin_setting_configtext(
             'mod_aianatomy/lmslabs_siteid',
-            get_string('lmslabs_siteid', 'mod_aianatomy'), get_string('lmslabs_siteid_desc', 'mod_aianatomy'), '',
-            PARAM_TEXT, 30
+            get_string('lmslabs_siteid', 'mod_aianatomy'),
+            get_string('lmslabs_siteid_desc', 'mod_aianatomy'),
+            '',
+            PARAM_TEXT,
+            30
         )
     );
     $settings->add(
         new admin_setting_configpasswordunmask(
             'mod_aianatomy/lmslabs_apikey',
-            get_string('lmslabs_apikey', 'mod_aianatomy'), get_string('lmslabs_apikey_desc', 'mod_aianatomy'), ''
+            get_string('lmslabs_apikey', 'mod_aianatomy'),
+            get_string('lmslabs_apikey_desc', 'mod_aianatomy'),
+            ''
         )
     );
     $settings->add(
         new admin_setting_configtext(
             'mod_aianatomy/lmslabs_timeout',
-            get_string('lmslabs_timeout', 'mod_aianatomy'), '', 100, PARAM_INT, 6
+            get_string('lmslabs_timeout', 'mod_aianatomy'),
+            '',
+            100,
+            PARAM_INT,
+            6
         )
     );
 
     // Voiceover: LMS Labs text to speech (Chirp 3 HD voices), paid with LMS Labs AI credits.
     $settings->add(
         new admin_setting_heading(
-            'mod_aianatomy/voiceheading', get_string('voicesettings', 'mod_aianatomy'),
+            'mod_aianatomy/voiceheading',
+            get_string('voicesettings', 'mod_aianatomy'),
             get_string('voicesettings_desc', 'mod_aianatomy')
         )
     );
@@ -185,12 +214,14 @@ if ($ADMIN->fulltree) {
     $caps = \mod_aianatomy\local\ai\tts_lmslabs::capabilities();
     $settings->add(
         new admin_setting_heading(
-            'mod_aianatomy/voicecatalogue', get_string('voicecatalogue', 'mod_aianatomy'),
+            'mod_aianatomy/voicecatalogue',
+            get_string('voicecatalogue', 'mod_aianatomy'),
             html_writer::div(
                 s(
                     $caps === null ? get_string('voicecatalogue_unknown', 'mod_aianatomy')
                     : get_string('voicecatalogue_known', 'mod_aianatomy', count($caps))
-                ), 'alert alert-info'
+                ),
+                'alert alert-info'
             )
         )
     );
@@ -198,20 +229,24 @@ if ($ADMIN->fulltree) {
         new admin_setting_configcheckbox(
             'mod_aianatomy/lmslabs_tts_studentgenerate',
             get_string('lmslabs_tts_studentgenerate', 'mod_aianatomy'),
-            get_string('lmslabs_tts_studentgenerate_desc', 'mod_aianatomy'), 1
+            get_string('lmslabs_tts_studentgenerate_desc', 'mod_aianatomy'),
+            1
         )
     );
 
     $settings->add(
         new admin_setting_heading(
-            'mod_aianatomy/defaultsheading', get_string('defaults', 'mod_aianatomy'),
+            'mod_aianatomy/defaultsheading',
+            get_string('defaults', 'mod_aianatomy'),
             ''
         )
     );
     $settings->add(
         new admin_setting_configcheckbox(
             'mod_aianatomy/defaultsounds',
-            get_string('defaultsounds', 'mod_aianatomy'), get_string('defaultsounds_desc', 'mod_aianatomy'), 1
+            get_string('defaultsounds', 'mod_aianatomy'),
+            get_string('defaultsounds_desc', 'mod_aianatomy'),
+            1
         )
     );
 }

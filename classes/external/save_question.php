@@ -69,8 +69,10 @@ class save_question extends base {
                         'kind' => new external_value(PARAM_ALPHA, 'Kind', VALUE_DEFAULT, 'function'),
                         'text' => new external_value(PARAM_TEXT, 'Question', VALUE_DEFAULT, ''),
                         'options' => new external_multiple_structure(
-                            new external_value(PARAM_TEXT, 'Option'), 'Options',
-                            VALUE_DEFAULT, []
+                            new external_value(PARAM_TEXT, 'Option'),
+                            'Options',
+                            VALUE_DEFAULT,
+                            []
                         ),
                         'answer' => new external_value(PARAM_INT, 'Correct option index', VALUE_DEFAULT, 0),
                         'explanation' => new external_value(PARAM_TEXT, 'Explanation', VALUE_DEFAULT, ''),

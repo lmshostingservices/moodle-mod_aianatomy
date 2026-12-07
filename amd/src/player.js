@@ -41,7 +41,8 @@ const STRING_KEYS = [
     'field_function', 'field_mnemonic', 'field_clinical', 'field_hint', 'field_relationships', 'nottested',
     'rel_articulates_with', 'rel_adjacent_to', 'rel_continuous_with', 'rel_supplies', 'rel_drains_to', 'rel_works_with',
     'rel_opposes', 'rel_attaches_to', 'rel_part_of', 'rel_contains', 'rel_connects',
-    'voiceon', 'voiceoff', 'listen', 'stoplistening', 'voicemute', 'voiceunmute', 'listenquestion', 'listenprompt', 'voiceerror_short',
+    'voiceon', 'voiceoff', 'listen', 'stoplistening', 'voicemute', 'voiceunmute', 'listenquestion', 'listenprompt',
+    'voiceerror_short',
     'searchstructures', 'nomatches', 'studytip', 'clicktoexplore', 'clicktostudy', 'views', 'roundof', 'labelit',
     'findit', 'quiz', 'hint', 'showanswers', 'reset', 'submitround', 'next', 'previous', 'finish', 'labeltray',
     'instructions_drag', 'instructions_tap', 'correctfeedback', 'wrongfeedback', 'placedfeedback', 'selectedfeedback',
@@ -57,7 +58,8 @@ const STRING_KEYS = [
     'intro_study_nopressure', 'intro_study_next', 'intro_requirements', 'intro_expect', 'intro_howto',
     'intro_howto_study', 'intro_howto_practice', 'intro_howto_test', 'intro_go', 'intro_back', 'intro_weights',
     'intro_weak', 'firsttryscore', 'attribution', 'hintfor', 'hintpick', 'nexttask', 'yourchoice', 'close',
-    'voiceprep_title', 'voiceprep_text', 'voiceprep_progress', 'voiceprep_failed', 'voiceprep_continue', 'voiceprep_startnow', 'voiceprep_start',
+    'voiceprep_title', 'voiceprep_text', 'voiceprep_progress', 'voiceprep_failed', 'voiceprep_continue',
+    'voiceprep_startnow', 'voiceprep_start',
 ];
 
 let S = {};
@@ -210,6 +212,7 @@ class Player {
      * @param {HTMLElement} shell
      * @returns {Promise<void>}
      */
+    // eslint-disable-next-line complexity
     async ensureVoice(shell) {
         if (!this.voice.available || this.voiceReady) {
             return;
@@ -256,11 +259,14 @@ class Player {
         let stalledsince = Date.now();
         try {
             let first = true;
-            while (!skipped && r.state === 'preparing') {
+            while (r.state === 'preparing') {
+                if (skipped) {
+                    break;
+                }
                 // Start creating straight away; afterwards wait as LMS Labs asks (Retry-After) between calls.
                 const wait = first ? 0 : Math.max(1, r.retryafter || 1) * 1000;
                 first = false;
-                await Promise.race([new Promise((res) => window.setTimeout(res, wait)), skipPromise]);
+                await Promise.race([new Promise((resolve) => window.setTimeout(resolve, wait)), skipPromise]);
                 if (skipped) {
                     break;
                 }
@@ -491,7 +497,7 @@ class Player {
         const v = this.viewer;
         const pack = this.config.pack;
         this.focusNodes = nodes;
-        const others = {0: 0, 1: 0.14, 2: 1}[pack.showcontext] ?? 0.14;
+        const others = {'0': 0, '1': 0.14, '2': 1}[pack.showcontext] ?? 0.14;
         v.isolate(nodes, others);
         v.setPickable(nodes);
         const preset = this.currentPreset || pack.defaultpreset;
@@ -947,7 +953,7 @@ class Player {
             return;
         }
         this.isolated = false;
-        const others = {0: 0, 1: 0.14, 2: 1}[this.config.pack.showcontext] ?? 0.14;
+        const others = {'0': 0, '1': 0.14, '2': 1}[this.config.pack.showcontext] ?? 0.14;
         this.viewer.isolate(this.focusNodes, others);
     }
 
@@ -1004,7 +1010,7 @@ class Player {
         if (!s.enabled) {
             head.appendChild(el('span', 'ax-nottested', {text: S.nottested}));
         }
-        const fieldicons = {origin: 'root', location: 'compass', description: 'info', function: 'gear', mnemonic: 'brain',
+        const fieldicons = {origin: 'root', location: 'compass', description: 'info', 'function': 'gear', mnemonic: 'brain',
             clinical: 'stethoscope'};
         Object.entries(fieldicons).forEach(([f, ic]) => {
             if (!c[f]) {
@@ -1116,7 +1122,8 @@ class Player {
         this.viewer.setRightInset(inset);
         if (changed && this.focusNodes) {
             this.viewer.frame(this.focusNodes, {padding: 1.12 + 0.3 * (this.explodeAmount ?? 1)})
-                .then(() => this.overlay && this.overlay.layout(false));
+                .then(() => this.overlay && this.overlay.layout(false))
+                .catch(Notification.exception);
         }
     }
 
@@ -1663,7 +1670,7 @@ class Player {
                 this.saveFailures = 0;
                 return this.flushPractice();
             })
-            .catch((e) => {
+            .catch(async(e) => {
                 this.flushing = null;
                 if (attemptid !== this.attemptid) {
                     return null;
@@ -1675,8 +1682,8 @@ class Player {
                     Notification.exception(e);
                     return null;
                 }
-                return new Promise((resolve) => window.setTimeout(resolve, 1500 * this.saveFailures))
-                    .then(() => this.flushPractice());
+                await new Promise((resolve) => window.setTimeout(resolve, 1500 * this.saveFailures));
+                return this.flushPractice();
             });
         return this.flushing;
     }
@@ -1997,8 +2004,11 @@ class Player {
             left.appendChild(prev);
         }
         const last = i === qs.length - 1;
-        const next = button(last ? (this.mode === 'test' ? S.submitanswers : S.finish) : S.next, last ? 'check' : 'next',
-            'aa-btn-primary', true);
+        let nextlabel = S.next;
+        if (last) {
+            nextlabel = this.mode === 'test' ? S.submitanswers : S.finish;
+        }
+        const next = button(nextlabel, last ? 'check' : 'next', 'aa-btn-primary', true);
         next.disabled = this.mode === 'practice' && answered === undefined;
         next.addEventListener('click', () => (last ? this.submitQuiz() : this.showQuestion(i + 1)));
         this.quizNext = next;
@@ -2139,6 +2149,7 @@ class Player {
      *
      * @param {object} res
      */
+    // eslint-disable-next-line complexity
     async showSummary(res) {
         const pct = res.grade;
         const test = res.mode === 'test';
@@ -2239,7 +2250,11 @@ class Player {
         const ring = shell.querySelector('.aa-ring-fg');
         const count = shell.querySelector('[data-count]');
         const good = !test || !res.passpercent || res.passed;
-        ring.style.stroke = good ? (pct >= 75 ? '#12b76a' : '#f79009') : '#f04438';
+        let stroke = '#f04438';
+        if (good) {
+            stroke = pct >= 75 ? '#12b76a' : '#f79009';
+        }
+        ring.style.stroke = stroke;
         requestAnimationFrame(() => {
             ring.style.transition = REDUCED ? 'none' : 'stroke-dashoffset 1.4s cubic-bezier(.22,1,.36,1)';
             ring.style.strokeDashoffset = String(326.73 * (1 - pct / 100));
@@ -2354,6 +2369,7 @@ class Player {
     /**
      * Updates the voiceover toggle.
      */
+    // eslint-disable-next-line complexity
     syncVoice() {
         if (this.voiceBtn) {
             const off = this.voice.off;
@@ -2368,15 +2384,21 @@ class Player {
         if (this.listenBtn) {
             const mine = reading && !!this.cardListening;
             this.listenBtn.classList.toggle('is-playing', mine && !muted);
-            this.listenBtn.querySelector('span:not(.aa-btnic)').textContent =
-                !mine ? S.listen : (muted ? S.voiceunmute : S.voicemute);
+            let listenlabel = S.listen;
+            if (mine) {
+                listenlabel = muted ? S.voiceunmute : S.voicemute;
+            }
+            this.listenBtn.querySelector('span:not(.aa-btnic)').textContent = listenlabel;
             const ic = this.listenBtn.querySelector('.aa-btnic');
             if (ic) {
                 ic.innerHTML = icon(mine && muted ? 'speakoff' : 'voice');
             }
         }
         if (this.infoListenBtn) {
-            const label = muted ? S.voiceunmute : (reading ? S.voicemute : S.listen);
+            let label = reading ? S.voicemute : S.listen;
+            if (muted) {
+                label = S.voiceunmute;
+            }
             this.infoListenBtn.innerHTML = icon(muted ? 'speakoff' : 'speak');
             this.infoListenBtn.setAttribute('aria-label', label);
             this.infoListenBtn.setAttribute('title', label);

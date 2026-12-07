@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 namespace mod_aianatomy\local\ai;
 
 use stdClass;
@@ -44,7 +45,8 @@ class jobs {
     public static function get(int $instanceid, string $operation, string $target): ?stdClass {
         global $DB;
         return $DB->get_record(
-            'aianatomy_job', ['aianatomyid' => $instanceid, 'operation' => $operation,
+            'aianatomy_job',
+            ['aianatomyid' => $instanceid, 'operation' => $operation,
             'target' => $target]
         ) ?: null;
     }
@@ -97,7 +99,8 @@ class jobs {
     public static function wait(stdClass $job, int $retryafter): void {
         global $DB;
         $DB->update_record(
-            'aianatomy_job', (object)['id' => $job->id, 'retryafter' => time() + $retryafter,
+            'aianatomy_job',
+            (object)['id' => $job->id, 'retryafter' => time() + $retryafter,
             'timemodified' => time()]
         );
     }
@@ -115,7 +118,8 @@ class jobs {
         $meta = json_decode((string)$job->meta, true) ?: [];
         $meta['failed'] = $errorcode;
         $DB->update_record(
-            'aianatomy_job', (object)['id' => $job->id, 'meta' => json_encode($meta),
+            'aianatomy_job',
+            (object)['id' => $job->id, 'meta' => json_encode($meta),
             'timemodified' => time()]
         );
     }
@@ -141,8 +145,11 @@ class jobs {
         global $DB;
         $out = [];
         $rows = $DB->get_records_select(
-            'aianatomy_job', 'aianatomyid = :aid AND operation = :op AND ' . $DB->sql_like('meta', ':failed'),
-            ['aid' => $instanceid, 'op' => 'speech', 'failed' => '%"failed"%'], '', 'id, target, meta'
+            'aianatomy_job',
+            'aianatomyid = :aid AND operation = :op AND ' . $DB->sql_like('meta', ':failed'),
+            ['aid' => $instanceid, 'op' => 'speech', 'failed' => '%"failed"%'],
+            '',
+            'id, target, meta'
         );
         foreach ($rows as $r) {
             $out[$r->target] = self::is_failed($r) ?? 'lmslabsexpired';
@@ -159,8 +166,10 @@ class jobs {
     public static function failed_speech(int $instanceid): int {
         global $DB;
         return $DB->count_records_select(
-            'aianatomy_job', 'aianatomyid = :aid AND operation = :op AND ' .
-            $DB->sql_like('meta', ':failed'), ['aid' => $instanceid, 'op' => 'speech', 'failed' => '%"failed"%']
+            'aianatomy_job',
+            'aianatomyid = :aid AND operation = :op AND ' .
+            $DB->sql_like('meta', ':failed'),
+            ['aid' => $instanceid, 'op' => 'speech', 'failed' => '%"failed"%']
         );
     }
 
@@ -184,11 +193,15 @@ class jobs {
         global $DB;
         self::cleanup();
         $out = [];
-        foreach ($DB->get_records_select(
-            'aianatomy_job', 'aianatomyid = :aid AND operation <> :op',
-            ['aid' => $instanceid, 'op' => 'speech'],
-            'timecreated ASC', 'id, operation, target'
-        ) as $j) {
+        foreach (
+            $DB->get_records_select(
+                'aianatomy_job',
+                'aianatomyid = :aid AND operation <> :op',
+                ['aid' => $instanceid, 'op' => 'speech'],
+                'timecreated ASC',
+                'id, operation, target'
+            ) as $j
+        ) {
             $out[] = ['operation' => $j->operation, 'target' => $j->target];
         }
         return $out;
@@ -202,7 +215,8 @@ class jobs {
         // An unresolved speech job older than LMS Labs' retention may have been charged but never stored. Deleting it
         // would let an automatic request create a new key and pay again, so it becomes a failed marker instead.
         $stale = $DB->get_records_select(
-            'aianatomy_job', 'operation = :op AND timecreated < :cutoff AND (meta IS NULL OR ' .
+            'aianatomy_job',
+            'operation = :op AND timecreated < :cutoff AND (meta IS NULL OR ' .
             $DB->sql_like('meta', ':failed', true, true, true) . ')',
             ['op' => 'speech', 'cutoff' => time() - self::MAXAGE, 'failed' => '%"failed"%']
         );
@@ -211,7 +225,8 @@ class jobs {
         }
         // Pending jobs past LMS Labs' retention are removed; failed speech markers stay until a teacher acts.
         $DB->delete_records_select(
-            'aianatomy_job', 'timecreated < :cutoff AND (meta IS NULL OR ' .
+            'aianatomy_job',
+            'timecreated < :cutoff AND (meta IS NULL OR ' .
             $DB->sql_like('meta', ':failed', true, true, true) . ')',
             ['cutoff' => time() - self::MAXAGE, 'failed' => '%"failed"%']
         );

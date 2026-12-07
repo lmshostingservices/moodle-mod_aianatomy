@@ -66,7 +66,7 @@ class save_content extends base {
      * @param int $cmid
      * @param string $structureid
      * @param string $action
-     * @param array $content
+     * @param array|null $content
      * @return array
      */
     public static function execute(int $cmid, string $structureid, string $action, ?array $content = []): array {
@@ -77,7 +77,10 @@ class save_content extends base {
         );
         [$instance] = self::load_cm($params['cmid'], ['mod/aianatomy:manage']);
         $result = manager::save_content(
-            $instance, $params['structureid'], $params['action'], $params['content'] ?? [],
+            $instance,
+            $params['structureid'],
+            $params['action'],
+            $params['content'] ?? [],
             (int)$USER->id
         );
         if ($result['draft'] === null) {

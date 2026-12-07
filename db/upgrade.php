@@ -41,8 +41,14 @@ function xmldb_aianatomy_upgrade($oldversion) {
             new xmldb_field('voice', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0', 'grouptext'),
             new xmldb_field('voicename', XMLDB_TYPE_CHAR, '30', null, XMLDB_NOTNULL, null, 'Kore', 'voice'),
             new xmldb_field(
-                'voiceplaces', XMLDB_TYPE_CHAR, '100', null, XMLDB_NOTNULL, null,
-                'cards,questions,feedback,prompts', 'voicename'
+                'voiceplaces',
+                XMLDB_TYPE_CHAR,
+                '100',
+                null,
+                XMLDB_NOTNULL,
+                null,
+                'cards,questions,feedback,prompts',
+                'voicename'
             ),
             new xmldb_field('voiceauto', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0', 'voiceplaces'),
         ];
@@ -52,8 +58,10 @@ function xmldb_aianatomy_upgrade($oldversion) {
             }
         }
         $table = new xmldb_table('aianatomy_structure');
-        foreach ([new xmldb_field('contentlang', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, 'en', 'contentstatus'),
-                  new xmldb_field('draftlang', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, null, 'draft')] as $field) {
+        foreach (
+            [new xmldb_field('contentlang', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, 'en', 'contentstatus'),
+                  new xmldb_field('draftlang', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, null, 'draft')] as $field
+        ) {
             if (!$dbman->field_exists($table, $field)) {
                 $dbman->add_field($table, $field);
             }
@@ -167,12 +175,15 @@ function xmldb_aianatomy_upgrade($oldversion) {
                     $src = $s['questions'][$q->sortorder] ?? null;
                     $qkey = $key . '/' . $q->sortorder;
                     $was = sha1($q->questiontext . "\n" . $q->options . "\n" . $q->explanation);
-                    if (!$src || !isset($before['questions'][$qkey]) || $was !== $before['questions'][$qkey]
-                            || (int)$src['answer'] !== (int)$q->answer) {
+                    if (
+                        !$src || !isset($before['questions'][$qkey]) || $was !== $before['questions'][$qkey]
+                            || (int)$src['answer'] !== (int)$q->answer
+                    ) {
                         continue;
                     }
                     $DB->update_record(
-                        'aianatomy_question', (object)['id' => $q->id, 'questiontext' => $src['text'],
+                        'aianatomy_question',
+                        (object)['id' => $q->id, 'questiontext' => $src['text'],
                         'options' => json_encode(array_values($src['options'])),
                         'explanation' => $src['explanation'] ?? '', 'timemodified' => time()]
                     );

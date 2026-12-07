@@ -1,3 +1,5 @@
+/* eslint-disable */
+// Third-party: three.js r186 (MIT), see thirdpartylibs.xml. Bundled as shipped, so it is not linted.
 // node_modules/three/build/three.core.js
 var REVISION = "186";
 var MOUSE = { LEFT: 0, MIDDLE: 1, RIGHT: 2, ROTATE: 0, DOLLY: 1, PAN: 2 };

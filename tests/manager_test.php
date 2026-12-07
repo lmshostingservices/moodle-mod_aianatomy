@@ -45,7 +45,9 @@ final class manager_test extends \advanced_testcase {
         // Assess only the carpal bones so rounds and counts are predictable.
         $DB->set_field('aianatomy_structure', 'enabled', 0, ['aianatomyid' => $instance->id]);
         $DB->set_field_select(
-            'aianatomy_structure', 'enabled', 1,
+            'aianatomy_structure',
+            'enabled',
+            1,
             "aianatomyid = :aid AND structureid IN ('skeletal_hand_right_scaphoid', 'skeletal_hand_right_lunate',
             'skeletal_hand_right_triquetrum', 'skeletal_hand_right_pisiform', 'skeletal_hand_right_trapezium',
             'skeletal_hand_right_trapezoid', 'skeletal_hand_right_capitate', 'skeletal_hand_right_hamate')",
@@ -65,7 +67,8 @@ final class manager_test extends \advanced_testcase {
         $instance = $DB->get_record('aianatomy', ['id' => $instance->id]);
         $pack = pack::get('hand_right');
         $this->assertSame(
-            count($pack['structures']), $DB->count_records(
+            count($pack['structures']),
+            $DB->count_records(
                 'aianatomy_structure',
                 ['aianatomyid' => $instance->id]
             )
@@ -73,15 +76,18 @@ final class manager_test extends \advanced_testcase {
         // The whole hand (27 bones) is assessed by default; radius and ulna are context only.
         $this->assertSame(27, $DB->count_records('aianatomy_structure', ['aianatomyid' => $instance->id, 'enabled' => 1]));
         $this->assertGreaterThan(
-            10, $DB->count_records(
-                'aianatomy_question', ['aianatomyid' => $instance->id,
+            10,
+            $DB->count_records(
+                'aianatomy_question',
+                ['aianatomyid' => $instance->id,
                 'status' => 'library']
             )
         );
         // Running it again changes nothing.
         manager::sync_structures($instance);
         $this->assertSame(
-            count($pack['structures']), $DB->count_records(
+            count($pack['structures']),
+            $DB->count_records(
                 'aianatomy_structure',
                 ['aianatomyid' => $instance->id]
             )
@@ -124,7 +130,10 @@ final class manager_test extends \advanced_testcase {
         }
         manager::submit_quiz($instance, $DB->get_record('aianatomy_attempt', ['id' => $attempt->id]), $answers);
         $result = manager::finish_attempt(
-            $instance, $cm, $course, $context,
+            $instance,
+            $cm,
+            $course,
+            $context,
             $DB->get_record('aianatomy_attempt', ['id' => $attempt->id])
         );
 
@@ -177,11 +186,14 @@ final class manager_test extends \advanced_testcase {
         $this->assertSame(16, manager::record_practice($instance, $attempt, $items));
         // Duplicates are ignored.
         $this->assertSame(
-            0, manager::record_practice(
-                $instance, $DB->get_record(
+            0,
+            manager::record_practice(
+                $instance,
+                $DB->get_record(
                     'aianatomy_attempt',
                     ['id' => $attempt->id]
-                ), $items
+                ),
+                $items
             )
         );
         $mastery = manager::mastery($instance, $student->id);
@@ -233,8 +245,12 @@ final class manager_test extends \advanced_testcase {
         $this->assertSame('Os scaphoideum', $scaphoid['content']['latin']);
 
         $result = manager::save_content(
-            $instance, $sid, 'approve', ['latin' => 'Draft latin',
-            'function' => 'Draft <b>function</b>'], (int)$USER->id
+            $instance,
+            $sid,
+            'approve',
+            ['latin' => 'Draft latin',
+            'function' => 'Draft <b>function</b>'],
+            (int)$USER->id
         );
         $this->assertSame('approved', $result['status']);
         $this->assertTrue($result['aigenerated']);
@@ -245,8 +261,10 @@ final class manager_test extends \advanced_testcase {
         $this->assertSame('library', $result['status']);
         $this->assertSame('Os scaphoideum', $result['content']['latin']);
         $this->assertSame(
-            0, (int)$DB->get_field(
-                'aianatomy_structure', 'approvedby',
+            0,
+            (int)$DB->get_field(
+                'aianatomy_structure',
+                'approvedby',
                 ['aianatomyid' => $instance->id, 'structureid' => $sid]
             )
         );
@@ -259,14 +277,16 @@ final class manager_test extends \advanced_testcase {
         $this->resetAfterTest();
         [$instance] = $this->setup_activity();
         $q = manager::save_question(
-            $instance, ['structureid' => 'skeletal_hand_right_lunate', 'kind' => 'location',
+            $instance,
+            ['structureid' => 'skeletal_hand_right_lunate', 'kind' => 'location',
             'text' => 'Where?', 'options' => ['A', '', 'C', 'D'], 'answer' => 2, 'explanation' => '', 'status' => 'approved']
         );
         $this->assertSame(['A', 'C', 'D'], $q['options']);
         $this->assertSame(1, $q['answer']);
         $this->expectException(\moodle_exception::class);
         manager::save_question(
-            $instance, ['structureid' => 'skeletal_hand_right_lunate', 'text' => 'Bad',
+            $instance,
+            ['structureid' => 'skeletal_hand_right_lunate', 'text' => 'Bad',
             'options' => ['A', 'B'], 'answer' => 1 + 5, 'status' => 'approved']
         );
     }

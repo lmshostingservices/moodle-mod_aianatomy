@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 namespace mod_aianatomy\local\ai;
 
 use mod_aianatomy\local\credentials;
@@ -77,8 +78,14 @@ class lmslabs {
      * @param int|null $timeout seconds (default: the admin timeout, at least 30)
      * @return array [status (0 = network error), headers, body]
      */
-    public static function send(string $method, string $url, ?string $body, string $accept,
-            ?string $idempotencykey, ?int $timeout = null): array {
+    public static function send(
+        string $method,
+        string $url,
+        ?string $body,
+        string $accept,
+        ?string $idempotencykey,
+        ?int $timeout = null
+    ): array {
         $request = ['method' => $method, 'url' => $url, 'headers' => self::headers($accept, $idempotencykey),
             'body' => $body];
         if (self::$transport) {

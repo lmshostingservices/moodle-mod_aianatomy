@@ -46,7 +46,10 @@ class submit_round extends base {
                             'pin' => new external_value(PARAM_ALPHANUM, 'Pin token'),
                             'label' => new external_value(PARAM_ALPHANUM, 'Label token, empty if none', VALUE_DEFAULT, ''),
                         ]
-                    ), 'Placements', VALUE_DEFAULT, []
+                    ),
+                    'Placements',
+                    VALUE_DEFAULT,
+                    []
                 ),
             ]
         );

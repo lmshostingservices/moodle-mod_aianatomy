@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 namespace mod_aianatomy\external;
 
 use core_external\external_function_parameters;
@@ -69,7 +70,9 @@ class save_groups extends base {
         }
         $clean = manager::clean_grouptext(pack::get($instance->pack), $data);
         $DB->set_field(
-            'aianatomy', 'grouptext', $clean ? json_encode($clean, JSON_UNESCAPED_UNICODE) : null,
+            'aianatomy',
+            'grouptext',
+            $clean ? json_encode($clean, JSON_UNESCAPED_UNICODE) : null,
             ['id' => $instance->id]
         );
         \mod_aianatomy\local\voice::queue($instance);

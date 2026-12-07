@@ -35,7 +35,9 @@ class backup_aianatomy_activity_structure_step extends backup_activity_structure
         $userinfo = $this->get_setting_value('userinfo');
 
         $aianatomy = new backup_nested_element(
-            'aianatomy', ['id'], [
+            'aianatomy',
+            ['id'],
+            [
                 'name', 'intro', 'introformat', 'pack', 'level', 'studyfields', 'explode', 'showcontext', 'studytip',
                 'grade', 'grademethod', 'maxattempts', 'allowstudy', 'allowpractice', 'allowtest', 'timelimit',
                 'identweight', 'quizcount', 'sounds', 'completionfinish', 'language', 'grouptext', 'voice', 'voicename',
@@ -44,7 +46,9 @@ class backup_aianatomy_activity_structure_step extends backup_activity_structure
         );
         $structures = new backup_nested_element('structures');
         $structure = new backup_nested_element(
-            'structure', ['id'], [
+            'structure',
+            ['id'],
+            [
                 'structureid', 'enabled', 'sortorder', 'label', 'anchor', 'labelpos', 'content', 'contentstatus',
                 'contentlang', 'draft', 'draftlang', 'aigenerated', 'aimodel', 'timegenerated', 'approvedby',
                 'timeapproved', 'timemodified',
@@ -52,34 +56,44 @@ class backup_aianatomy_activity_structure_step extends backup_activity_structure
         );
         $questions = new backup_nested_element('questions');
         $question = new backup_nested_element(
-            'question', ['id'], [
+            'question',
+            ['id'],
+            [
                 'structureid', 'sortorder', 'kind', 'questiontext', 'options', 'answer', 'explanation', 'status',
                 'lang', 'aigenerated', 'timemodified',
             ]
         );
         $attempts = new backup_nested_element('attempts');
         $attempt = new backup_nested_element(
-            'attempt', ['id'], [
+            'attempt',
+            ['id'],
+            [
                 'userid', 'attempt', 'mode', 'state', 'focus', 'tokenmap', 'timestart', 'timefinish', 'identcorrect',
                 'identtotal', 'quizcorrect', 'quiztotal', 'grade', 'duration',
             ]
         );
         $responses = new backup_nested_element('responses');
         $response = new backup_nested_element(
-            'response', ['id'], [
+            'response',
+            ['id'],
+            [
                 'kind', 'structureid', 'questionid', 'answer', 'correct', 'tries', 'roundno', 'timecreated',
             ]
         );
         // Voiceover clips (teaching audio, no user data): kept so a restored or duplicated activity needs no new credits.
         $clips = new backup_nested_element('voiceclips');
         $clip = new backup_nested_element(
-            'voiceclip', ['id'], [
+            'voiceclip',
+            ['id'],
+            [
                 'hash', 'locale', 'voicename', 'speed', 'textlength', 'credits', 'requestid', 'timecreated',
             ]
         );
         $masteries = new backup_nested_element('masteries');
         $mastery = new backup_nested_element(
-            'mastery', ['id'], [
+            'mastery',
+            ['id'],
+            [
                 'userid', 'structureid', 'correct', 'wrong', 'streak', 'timemodified',
             ]
         );

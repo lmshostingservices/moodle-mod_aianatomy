@@ -51,7 +51,9 @@ class mod_aianatomy_mod_form extends moodleform_mod {
         global $DB;
         $packs = \mod_aianatomy\local\pack::list();
         $mform->addElement(
-            'selectgroups', 'pack', get_string('pack', 'mod_aianatomy'),
+            'selectgroups',
+            'pack',
+            get_string('pack', 'mod_aianatomy'),
             \mod_aianatomy\local\pack::list_grouped()
         );
         $mform->addHelpButton('pack', 'pack', 'mod_aianatomy');
@@ -64,7 +66,9 @@ class mod_aianatomy_mod_form extends moodleform_mod {
         $fieldgroup = [];
         foreach (array_merge(array_diff(\mod_aianatomy\local\pack::FIELDS, ['hint']), ['relationships']) as $field) {
             $fieldgroup[] = $mform->createElement(
-                'advcheckbox', 'studyfieldset[' . $field . ']', '',
+                'advcheckbox',
+                'studyfieldset[' . $field . ']',
+                '',
                 get_string('field_' . $field, 'mod_aianatomy')
             );
             $default = in_array($field, \mod_aianatomy\local\pack::DEFAULT_STUDYFIELDS, true) ? 1 : 0;
@@ -73,7 +77,10 @@ class mod_aianatomy_mod_form extends moodleform_mod {
         $mform->addGroup($fieldgroup, 'studyfieldsgroup', get_string('studyfields', 'mod_aianatomy'), '<br>', false);
         $mform->addHelpButton('studyfieldsgroup', 'studyfields', 'mod_aianatomy');
         $mform->addElement(
-            'select', 'explode', get_string('explode', 'mod_aianatomy'), [
+            'select',
+            'explode',
+            get_string('explode', 'mod_aianatomy'),
+            [
                 0 => get_string('explode_none', 'mod_aianatomy'),
                 60 => get_string('explode_small', 'mod_aianatomy'),
                 100 => get_string('explode_standard', 'mod_aianatomy'),
@@ -83,7 +90,10 @@ class mod_aianatomy_mod_form extends moodleform_mod {
         $mform->setDefault('explode', 100);
         $mform->addHelpButton('explode', 'explode', 'mod_aianatomy');
         $mform->addElement(
-            'select', 'showcontext', get_string('showcontext', 'mod_aianatomy'), [
+            'select',
+            'showcontext',
+            get_string('showcontext', 'mod_aianatomy'),
+            [
                 1 => get_string('showcontext_faded', 'mod_aianatomy'),
                 2 => get_string('showcontext_shown', 'mod_aianatomy'),
                 0 => get_string('showcontext_hidden', 'mod_aianatomy'),
@@ -99,7 +109,9 @@ class mod_aianatomy_mod_form extends moodleform_mod {
         $mform->addElement('header', 'languagehdr', get_string('languagevoice', 'mod_aianatomy'));
         $mform->setExpanded('languagehdr');
         $mform->addElement(
-            'select', 'language', get_string('activitylanguage', 'mod_aianatomy'),
+            'select',
+            'language',
+            get_string('activitylanguage', 'mod_aianatomy'),
             \mod_aianatomy\local\language::options()
         );
         $mform->addHelpButton('language', 'activitylanguage', 'mod_aianatomy');
@@ -109,27 +121,34 @@ class mod_aianatomy_mod_form extends moodleform_mod {
         // Voiceover is part of every activity (cards, prompts, questions and feedback); it is prepared before students
         // start. Only the voice and automatic reading are chosen here.
         $mform->addElement(
-            'static', 'voiceincluded', get_string('voiceover', 'mod_aianatomy'),
+            'static',
+            'voiceincluded',
+            get_string('voiceover', 'mod_aianatomy'),
             get_string('voiceover_included', 'mod_aianatomy')
         );
         $mform->addHelpButton('voiceincluded', 'voiceover', 'mod_aianatomy');
         if (!\mod_aianatomy\local\ai\tts_lmslabs::is_ready()) {
             $mform->addElement(
-                'static', 'voicenotready', '',
+                'static',
+                'voicenotready',
+                '',
                 html_writer::div(get_string('voicenotconfigured', 'mod_aianatomy'), 'alert alert-warning')
             );
         }
         $voices = [];
         foreach (\mod_aianatomy\local\voice::VOICES as $v => $gender) {
             $voices[$v] = get_string(
-                'voicename_option', 'mod_aianatomy',
+                'voicename_option',
+                'mod_aianatomy',
                 ['name' => $v, 'gender' => get_string('voice_' . $gender, 'mod_aianatomy')]
             );
         }
         $mform->addElement('select', 'voicename', get_string('voicename', 'mod_aianatomy'), $voices);
         $mform->setDefault('voicename', 'Kore');
         $mform->addElement(
-            'advcheckbox', 'voiceauto', get_string('voiceauto', 'mod_aianatomy'),
+            'advcheckbox',
+            'voiceauto',
+            get_string('voiceauto', 'mod_aianatomy'),
             get_string('voiceauto_desc', 'mod_aianatomy')
         );
 
@@ -292,7 +311,8 @@ class mod_aianatomy_mod_form extends moodleform_mod {
                 $errors['voicename'] = get_string('voicenolocale', 'mod_aianatomy', $locale);
             } else if ($known && !in_array($data['voicename'] ?? '', $available, true)) {
                 $errors['voicename'] = get_string(
-                    'voicenotinlocale', 'mod_aianatomy',
+                    'voicenotinlocale',
+                    'mod_aianatomy',
                     ['locale' => $locale, 'voices' => implode(', ', $available)]
                 );
             }

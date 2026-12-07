@@ -139,7 +139,8 @@ if ($canattempt) {
         $mastery[$m['state']]++;
         if ($m['state'] === 'difficult' && isset($pack['byid'][$sid])) {
             $difficult[] = format_string(
-                manager::display_name($rows[$sid], $pack['byid'][$sid]), true,
+                manager::display_name($rows[$sid], $pack['byid'][$sid]),
+                true,
                 ['context' => $context]
             );
         }
@@ -224,7 +225,8 @@ if ($canmanage && !\mod_aianatomy\local\language::same($activitylang, 'en')) {
     );
     if ($untranslated) {
         $notice = $str(
-            'lang_teachernotice', ['n' => count($untranslated), 'total' => count($enabledrows),
+            'lang_teachernotice',
+            ['n' => count($untranslated), 'total' => count($enabledrows),
             'lang' => \mod_aianatomy\local\language::native_name($activitylang)]
         );
         $link = html_writer::link(

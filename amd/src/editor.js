@@ -273,7 +273,7 @@ class Editor {
             }
             const box = el('div', 'ax-ed-group');
             const gcheck = el('input', '', {type: 'checkbox', id: 'ax-g-' + g.id});
-            const glabel = el('label', 'ax-ed-grouplabel', {for: 'ax-g-' + g.id, text: g.label});
+            const glabel = el('label', 'ax-ed-grouplabel', {'for': 'ax-g-' + g.id, text: g.label});
             const preview = iconButton('eye', fmt(S.previewgroup, g.label), 'aa-btn-sm ax-ed-preview');
             preview.addEventListener('click', () => this.previewGroup(g.id));
             box.appendChild(el('div', 'ax-ed-grouphead', {children: [gcheck, glabel, preview]}));
@@ -301,7 +301,7 @@ class Editor {
                 });
                 const name = el('button', 'ax-ed-name', {type: 'button', text: s.label || s.packname});
                 name.addEventListener('click', () => this.selectForLabel(s.id));
-                row.append(cb, el('label', 'visually-hidden sr-only', {for: 'ax-s-' + s.id, text: s.packname}), name);
+                row.append(cb, el('label', 'visually-hidden sr-only', {'for': 'ax-s-' + s.id, text: s.packname}), name);
                 this.checks.set(s.id, cb);
                 this.rowEls.set(s.id, row);
                 box.appendChild(row);
@@ -313,7 +313,7 @@ class Editor {
 
         // Study tip.
         const tipwrap = el('div', 'ax-ed-tipwrap');
-        tipwrap.appendChild(el('label', 'ax-ed-label', {for: 'ax-studytip', text: S.studytip}));
+        tipwrap.appendChild(el('label', 'ax-ed-label', {'for': 'ax-studytip', text: S.studytip}));
         const tip = el('textarea', 'aa-textarea', {id: 'ax-studytip', rows: '3'});
         tip.value = this.config.studytip || '';
         tip.addEventListener('input', () => {
@@ -397,7 +397,7 @@ class Editor {
         const nodes = this.config.structures.filter((s) => s.top === gid).map((s) => s.node);
         const v = this.viewer;
         v.clearStates();
-        v.isolate(nodes, {0: 0, 1: 0.14, 2: 1}[pack.showcontext] ?? 0.14);
+        v.isolate(nodes, {'0': 0, '1': 0.14, '2': 1}[pack.showcontext] ?? 0.14);
         v.setPickable(nodes);
         const preset = this.preset || pack.defaultpreset;
         v.explode(nodes, pack.explode, true, v.presetDir(preset), pack.explodedirs || {});
@@ -502,7 +502,7 @@ class Editor {
             this.queueSave([id]);
         });
         ins.append(title, meta,
-            el('label', 'ax-ed-label', {for: 'ax-labeltext', text: S.labeltext}), labelInput,
+            el('label', 'ax-ed-label', {'for': 'ax-labeltext', text: S.labeltext}), labelInput,
             el('p', 'ax-ed-help', {text: S.labeltext_help}),
             el('div', 'ax-ed-btnrow', {children: [anchorBtn, resetAnchor]}));
         this.anchorMode = false;
@@ -740,7 +740,7 @@ class Editor {
         const inputs = {};
         this.config.fields.forEach((f) => {
             const row = el('div', 'ax-ed-field' + (s.draft && s.draft[f] !== (s.content[f] || '') ? ' is-changed' : ''));
-            row.appendChild(el('label', 'ax-ed-label', {for: 'ax-f-' + f, text: S['field_' + f]}));
+            row.appendChild(el('label', 'ax-ed-label', {'for': 'ax-f-' + f, text: S['field_' + f]}));
             const long = !['latin', 'pronunciation'].includes(f);
             const input = el(long ? 'textarea' : 'input', long ? 'aa-textarea' : 'aa-input', {id: 'ax-f-' + f});
             if (long) {
@@ -993,7 +993,7 @@ class Editor {
             if (g.id.startsWith('_preset_')) {
                 tip.hidden = true;
             }
-            row.append(el('label', 'ax-ed-label', {for: uid, text: g.packlabel}), label, tip);
+            row.append(el('label', 'ax-ed-label', {'for': uid, text: g.packlabel}), label, tip);
             inputs.push({g, label, tip});
             gbox.appendChild(row);
         });
@@ -1300,7 +1300,7 @@ class Editor {
         const text = el('textarea', 'aa-textarea', {id: uid + 't', rows: '2'});
         text.value = data.text;
         form.append(el('div', 'ax-ed-btnrow', {children: [struct, kind]}),
-            el('label', 'ax-ed-label', {for: uid + 't', text: S.question}), text,
+            el('label', 'ax-ed-label', {'for': uid + 't', text: S.question}), text,
             el('p', 'ax-ed-label', {text: S.options}));
         const optInputs = data.options.map((o, i) => {
             const row = el('div', 'ax-ed-optrow');
@@ -1313,7 +1313,7 @@ class Editor {
         });
         const exp = el('textarea', 'aa-textarea', {id: uid + 'e', rows: '2'});
         exp.value = data.explanation;
-        form.append(el('label', 'ax-ed-label', {for: uid + 'e', text: S.explanation}), exp);
+        form.append(el('label', 'ax-ed-label', {'for': uid + 'e', text: S.explanation}), exp);
         const acts = el('div', 'ax-ed-btnrow');
         const save = button(S.save, 'save', 'aa-btn-primary aa-btn-sm');
         save.addEventListener('click', () => this.saveQuestion({

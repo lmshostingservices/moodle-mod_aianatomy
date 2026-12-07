@@ -251,7 +251,8 @@ if ($tab === 'parts') {
     $names = [];
     foreach ($pack['structures'] as $st) {
         $names[$st['id']] = format_string(
-            manager::display_name($structrows[$st['id']] ?? null, $st), true,
+            manager::display_name($structrows[$st['id']] ?? null, $st),
+            true,
             ['context' => $context]
         );
     }

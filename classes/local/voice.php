@@ -111,7 +111,7 @@ class voice {
      * all eight are returned (LMS Labs then rejects an unavailable combination with a clear message).
      *
      * @param string $locale
-     * @param bool $known set to whether the catalogue was known
+     * @param bool|null $known set to whether the catalogue was known
      * @return string[]
      */
     public static function available(string $locale, ?bool &$known = null): array {
@@ -278,8 +278,15 @@ class voice {
      * @return array ['clips' => string[], 'generated' => int, 'missing' => int, 'pending' => bool,
      *                'retryafter' => int, 'balance' => string, 'credits' => float]
      */
-    public static function speak(stdClass $instance, \context_module $context, string $text, string $sig,
-            string $speed, bool $generate, bool $explicit = false): array {
+    public static function speak(
+        stdClass $instance,
+        \context_module $context,
+        string $text,
+        string $sig,
+        string $speed,
+        bool $generate,
+        bool $explicit = false
+    ): array {
         global $DB;
         if (!self::enabled($instance)) {
             throw new moodle_exception('voicenotconfigured', 'mod_aianatomy');
@@ -306,7 +313,9 @@ class voice {
                     continue;
                 }
                 $job = ai\jobs::start(
-                    (int)$instance->id, 'speech', $hash,
+                    (int)$instance->id,
+                    'speech',
+                    $hash,
                     fn() => [ai\tts_lmslabs::body($chunk, $locale, $voicename, $speed), null]
                 );
                 if ($failed = ai\jobs::is_failed($job)) {
@@ -317,7 +326,9 @@ class voice {
                     // A teacher explicitly asked again: this is an intentional new request with a new key.
                     ai\jobs::finish($job);
                     $job = ai\jobs::start(
-                        (int)$instance->id, 'speech', $hash,
+                        (int)$instance->id,
+                        'speech',
+                        $hash,
                         fn() => [ai\tts_lmslabs::body($chunk, $locale, $voicename, $speed), null]
                     );
                 }
@@ -353,13 +364,15 @@ class voice {
                     $file = $fs->create_file_from_string(
                         ['contextid' => $context->id, 'component' => 'mod_aianatomy',
                         'filearea' => 'voice', 'itemid' => 0, 'filepath' => '/', 'filename' => $hash . '.mp3',
-                        'mimetype' => $result['mimetype']], $result['audio']
+                        'mimetype' => $result['mimetype']],
+                        $result['audio']
                     );
                 }
                 if (!$DB->record_exists('aianatomy_voice', ['aianatomyid' => $instance->id, 'hash' => $hash])) {
                     try {
                         $DB->insert_record(
-                            'aianatomy_voice', (object)['aianatomyid' => $instance->id, 'hash' => $hash,
+                            'aianatomy_voice',
+                            (object)['aianatomyid' => $instance->id, 'hash' => $hash,
                             'locale' => $locale, 'voicename' => $voicename, 'speed' => $speed,
                             'textlength' => \core_text::strlen($chunk), 'credits' => $result['credits'],
                             'requestid' => $result['requestid'], 'timecreated' => time()]
@@ -374,7 +387,11 @@ class voice {
                 $out['credits'] += is_numeric($result['credits']) ? (float)$result['credits'] : 0;
             }
             $out['clips'][] = \moodle_url::make_pluginfile_url(
-                $context->id, 'mod_aianatomy', 'voice', 0, '/',
+                $context->id,
+                'mod_aianatomy',
+                'voice',
+                0,
+                '/',
                 $file->get_filename()
             )->out(false);
         }
@@ -398,13 +415,25 @@ class voice {
      * @param string $chunk clip text
      * @return \stored_file|null
      */
-    protected static function reuse(stdClass $instance, \context_module $context, string $hash, string $locale,
-            string $voicename, string $speed, string $chunk): ?\stored_file {
+    protected static function reuse(
+        stdClass $instance,
+        \context_module $context,
+        string $hash,
+        string $locale,
+        string $voicename,
+        string $speed,
+        string $chunk
+    ): ?\stored_file {
         global $DB;
         $fs = get_file_storage();
         $others = $DB->get_records_select(
-            'aianatomy_voice', 'hash = :hash AND aianatomyid <> :id', ['hash' => $hash, 'id' => $instance->id], 'id ASC',
-            'id, aianatomyid', 0, 5
+            'aianatomy_voice',
+            'hash = :hash AND aianatomyid <> :id',
+            ['hash' => $hash, 'id' => $instance->id],
+            'id ASC',
+            'id, aianatomyid',
+            0,
+            5
         );
         foreach ($others as $other) {
             $cm = get_coursemodule_from_instance('aianatomy', $other->aianatomyid, 0, false, IGNORE_MISSING);
@@ -422,7 +451,8 @@ class voice {
             );
             if (!$DB->record_exists('aianatomy_voice', ['aianatomyid' => $instance->id, 'hash' => $hash])) {
                 $DB->insert_record(
-                    'aianatomy_voice', (object)['aianatomyid' => $instance->id, 'hash' => $hash, 'locale' => $locale,
+                    'aianatomy_voice',
+                    (object)['aianatomyid' => $instance->id, 'hash' => $hash, 'locale' => $locale,
                     'voicename' => $voicename, 'speed' => $speed, 'textlength' => \core_text::strlen($chunk),
                     'credits' => '0', 'requestid' => 'reused', 'timecreated' => time()]
                 );

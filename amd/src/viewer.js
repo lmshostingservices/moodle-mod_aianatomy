@@ -31,7 +31,7 @@ const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion:
 
 /** Visual states. Colour is never the only cue: states also change emissive glow and opacity. */
 const STATES = {
-    default: {color: 0xeee3cc, emissive: 0x000000, ei: 0},
+    'default': {color: 0xeee3cc, emissive: 0x000000, ei: 0},
     hover: {color: 0xf6ecd6, emissive: 0x6366f1, ei: 0.18},
     selected: {color: 0xc7c4ff, emissive: 0x4f46e5, ei: 0.45},
     target: {color: 0xfde68a, emissive: 0xf59e0b, ei: 0.35},

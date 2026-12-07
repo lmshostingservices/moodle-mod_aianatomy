@@ -34,7 +34,7 @@ final class ai_test extends \advanced_testcase {
      * JSON is found inside code fences and surrounding text.
      */
     public function test_parse_json(): void {
-        $this->assertSame(['a' => 1], generator::parse_json("Sure!\n```json\n{\"a\": 1}\n```\nHope this helps"));
+        $this->assertSame(['a' => 1], generator::parse_json("Sure!\n\x60\x60\x60json\n{\"a\": 1}\n\x60\x60\x60\nHope this helps"));
         $this->assertSame(['a' => 2], generator::parse_json('Answer: {"a": 2} done'));
         $this->expectException(\moodle_exception::class);
         generator::parse_json('no json here');

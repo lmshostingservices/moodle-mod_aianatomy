@@ -21,6 +21,10 @@ use mod_aianatomy\local\ai\lmslabs;
 use mod_aianatomy\local\byok\engine;
 use mod_aianatomy\local\voice;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(local\ai\provider_lmslabs::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(local\ai\tts_lmslabs::class)]
 /**
  * Tests Bring your own AI: writing and voiceover on the site's own AI, with the service's checks, at no charge.
  *
@@ -32,10 +36,6 @@ use mod_aianatomy\local\voice;
  * @covers     \mod_aianatomy\local\ai\provider_lmslabs
  * @covers     \mod_aianatomy\local\ai\tts_lmslabs
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(local\ai\provider_lmslabs::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(local\ai\tts_lmslabs::class)]
 final class byok_test extends \advanced_testcase {
     /** @var array Requests the mocked providers received: [url, body]. */
     private array $requests = [];

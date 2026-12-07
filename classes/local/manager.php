@@ -60,7 +60,8 @@ class manager {
             }
             $enabled = $defaultgroups ? (int)in_array(pack::top_group($pack, $s['group']), $defaultgroups, true) : 1;
             $DB->insert_record(
-                'aianatomy_structure', (object)[
+                'aianatomy_structure',
+                (object)[
                     'aianatomyid' => $instance->id,
                     'structureid' => $s['id'],
                     'enabled' => $enabled,
@@ -84,7 +85,8 @@ class manager {
             if ($fresh || !$DB->record_exists('aianatomy_question', ['aianatomyid' => $instance->id, 'structureid' => $s['id']])) {
                 foreach ($s['questions'] ?? [] as $k => $q) {
                     $DB->insert_record(
-                        'aianatomy_question', (object)[
+                        'aianatomy_question',
+                        (object)[
                             'aianatomyid' => $instance->id,
                             'structureid' => $s['id'],
                             'sortorder' => $k,
@@ -205,8 +207,14 @@ class manager {
      * @param array $names structure id => display name
      * @return array
      */
-    public static function pin_info(stdClass $instance, \context $context, string $pin, stdClass $row, array $s,
-            array $names): array {
+    public static function pin_info(
+        stdClass $instance,
+        \context $context,
+        string $pin,
+        stdClass $row,
+        array $s,
+        array $names
+    ): array {
         $card = self::card($instance, $context, $s, $row, $names);
         $facts = [];
         foreach (voice::CARDFIELDS as $field) {
@@ -414,7 +422,8 @@ class manager {
                 function ($p) use ($instance) {
                     $p['label'] = self::group_text($instance, ['id' => '_preset_' . $p['id'], 'label' => $p['label']])[0];
                     return $p;
-                }, $pack['presets']
+                },
+                $pack['presets']
             ),
             'defaultpreset' => $pack['defaultpreset'] ?? ($pack['presets'][0]['id'] ?? ''),
             'groups' => $groups,
@@ -628,7 +637,8 @@ class manager {
     public static function user_summary(stdClass $instance, int $userid): array {
         global $DB;
         $used = $DB->count_records(
-            'aianatomy_attempt', ['aianatomyid' => $instance->id, 'userid' => $userid,
+            'aianatomy_attempt',
+            ['aianatomyid' => $instance->id, 'userid' => $userid,
             'mode' => 'test']
         );
         $best = $DB->get_field_sql(
@@ -654,7 +664,9 @@ class manager {
     public static function mastery(stdClass $instance, int $userid): array {
         global $DB;
         $rows = $DB->get_records(
-            'aianatomy_mastery', ['aianatomyid' => $instance->id, 'userid' => $userid], '',
+            'aianatomy_mastery',
+            ['aianatomyid' => $instance->id, 'userid' => $userid],
+            '',
             'structureid, correct, wrong, streak'
         );
         $out = [];
@@ -702,7 +714,8 @@ class manager {
     public static function update_mastery(int $instanceid, int $userid, string $structureid, bool $firsttry): void {
         global $DB;
         $m = $DB->get_record(
-            'aianatomy_mastery', ['aianatomyid' => $instanceid, 'userid' => $userid,
+            'aianatomy_mastery',
+            ['aianatomyid' => $instanceid, 'userid' => $userid,
             'structureid' => $structureid]
         );
         if (!$m) {
@@ -761,8 +774,15 @@ class manager {
      * @param string $focus all|weak
      * @return array
      */
-    public static function start_attempt(stdClass $instance, $cm, stdClass $course, \context $context, string $mode,
-            int $userid, string $focus = 'all'): array {
+    public static function start_attempt(
+        stdClass $instance,
+        $cm,
+        stdClass $course,
+        \context $context,
+        string $mode,
+        int $userid,
+        string $focus = 'all'
+    ): array {
         global $DB;
         if (!in_array($mode, ['practice', 'test'], true)) {
             throw new moodle_exception('invalidmode', 'mod_aianatomy');
@@ -774,7 +794,8 @@ class manager {
 
         // Close unfinished attempts in the same mode (graded as they stand).
         $open = $DB->get_records(
-            'aianatomy_attempt', ['aianatomyid' => $instance->id, 'userid' => $userid,
+            'aianatomy_attempt',
+            ['aianatomyid' => $instance->id, 'userid' => $userid,
             'mode' => $mode, 'state' => 'inprogress']
         );
         foreach ($open as $attempt) {
@@ -782,7 +803,8 @@ class manager {
         }
         if ($mode === 'test' && $instance->maxattempts) {
             $used = $DB->count_records(
-                'aianatomy_attempt', ['aianatomyid' => $instance->id, 'userid' => $userid,
+                'aianatomy_attempt',
+                ['aianatomyid' => $instance->id, 'userid' => $userid,
                 'mode' => 'test']
             );
             if ($used >= $instance->maxattempts) {
@@ -844,25 +866,31 @@ class manager {
                 if ($labelpos = self::parse_labelpos($row->labelpos)) {
                     $pin['labelpos'] = $labelpos;
                 }
-                if ($mode === 'practice' && voice::on($instance, 'prompts')
+                if (
+                    $mode === 'practice' && voice::on($instance, 'prompts')
                         && ($item = voice::item(
-                            $instance, get_string(
-                                'findprompt', 'mod_aianatomy',
+                            $instance,
+                            get_string(
+                                'findprompt',
+                                'mod_aianatomy',
                                 self::display_name($row, $s)
                             )
-                        ))) {
+                        ))
+                ) {
                     $pin['voice'] = $item;
                 }
                 $pins[] = $pin;
                 $labels[] = ['token' => $lt, 'text' => format_string(
-                    self::display_name($row, $s), true,
+                    self::display_name($row, $s),
+                    true,
                     ['context' => $context]
                 )];
                 if ($mode === 'practice') {
                     $infos[] = self::pin_info($instance, $context, $pt, $row, $s, $allnames);
                     $answers[] = ['pin' => $pt, 'label' => $lt];
                     $hints[] = ['pin' => $pt, 'text' => format_string(
-                        $content['hint'] ?: $content['location'], true,
+                        $content['hint'] ?: $content['location'],
+                        true,
                         ['context' => $context]
                     )];
                 }
@@ -872,7 +900,8 @@ class manager {
             }
             if ($mode === 'practice' && $focus === 'weak') {
                 usort(
-                    $pins, fn($a, $b) => self::weakness($mastery, $map['pins'][$b['token']])
+                    $pins,
+                    fn($a, $b) => self::weakness($mastery, $map['pins'][$b['token']])
                     <=> self::weakness($mastery, $map['pins'][$a['token']])
                 );
             }
@@ -902,7 +931,8 @@ class manager {
             shuffle($pool);
             if ($mode === 'practice') {
                 usort(
-                    $pool, fn($a, $b) => self::weakness($mastery, $b->structureid)
+                    $pool,
+                    fn($a, $b) => self::weakness($mastery, $b->structureid)
                     <=> self::weakness($mastery, $a->structureid)
                 );
             }
@@ -941,7 +971,9 @@ class manager {
                     $item['voiceoptions'] = array_values(
                         array_filter(
                             array_map(
-                            fn($i) => voice::item($instance, $options[$i]), $order)
+                                fn($i) => voice::item($instance, $options[$i]),
+                                $order
+                            )
                         )
                     );
                 }
@@ -949,13 +981,17 @@ class manager {
                     $item['answer'] = (int)array_search((int)$q->answer, $order, true);
                     $item['explanation'] = format_string((string)$q->explanation, true, ['context' => $context]);
                     $correcttext = $options[$q->answer] ?? '';
-                    if (voice::on($instance, 'feedback') && ($vi = voice::item(
-                        $instance, get_string(
-                            'voice_answeris',
-                            'mod_aianatomy', rtrim(voice::plain($correcttext), '.')
-                        ) . ' ' .
-                        voice::plain((string)$q->explanation)
-                    ))) {
+                    if (
+                        voice::on($instance, 'feedback') && ($vi = voice::item(
+                            $instance,
+                            get_string(
+                                'voice_answeris',
+                                'mod_aianatomy',
+                                rtrim(voice::plain($correcttext), '.')
+                            ) . ' ' .
+                            voice::plain((string)$q->explanation)
+                        ))
+                    ) {
                         $item['voicefeedback'] = $vi;
                     }
                 }
@@ -992,7 +1028,8 @@ class manager {
             foreach ($pack['structures'] as $s) {
                 $names[] = ['node' => $s['node'], 'name' => format_string(
                     self::display_name($rows[$s['id']] ?? null, $s),
-                    true, ['context' => $context]
+                    true,
+                    ['context' => $context]
                 )];
             }
         }
@@ -1094,7 +1131,8 @@ class manager {
             }
             $firsttry = !empty($item['correct']) && (int)$item['tries'] <= 1;
             $DB->insert_record(
-                'aianatomy_response', (object)[
+                'aianatomy_response',
+                (object)[
                     'attemptid' => $attempt->id,
                     'kind' => $kind,
                     'structureid' => $sid,
@@ -1162,7 +1200,8 @@ class manager {
                 $answered++;
             }
             $DB->insert_record(
-                'aianatomy_response', (object)[
+                'aianatomy_response',
+                (object)[
                     'attemptid' => $attempt->id,
                     'kind' => 'label',
                     'structureid' => $target,
@@ -1214,7 +1253,8 @@ class manager {
                 $answered++;
             }
             $DB->insert_record(
-                'aianatomy_response', (object)[
+                'aianatomy_response',
+                (object)[
                     'attemptid' => $attempt->id,
                     'kind' => 'quiz',
                     'structureid' => $q ? $q->structureid : '',
@@ -1262,8 +1302,13 @@ class manager {
      * @param stdClass $attempt
      * @return array
      */
-    public static function finish_attempt(stdClass $instance, $cm, stdClass $course, \context $context,
-            stdClass $attempt): array {
+    public static function finish_attempt(
+        stdClass $instance,
+        $cm,
+        stdClass $course,
+        \context $context,
+        stdClass $attempt
+    ): array {
         global $DB, $CFG;
         require_once($CFG->dirroot . '/mod/aianatomy/lib.php');
         $responses = $DB->get_records('aianatomy_response', ['attemptid' => $attempt->id], 'id');
@@ -1274,7 +1319,8 @@ class manager {
                 return '';
             }
             return format_string(
-                self::display_name($rows[$sid] ?? null, $pack['byid'][$sid]), true,
+                self::display_name($rows[$sid] ?? null, $pack['byid'][$sid]),
+                true,
                 ['context' => $context]
             );
         };
@@ -1439,12 +1485,19 @@ class manager {
      * @param int $userid
      * @return array editor record
      */
-    public static function save_content(stdClass $instance, string $structureid, string $action, array $content,
-            int $userid): array {
+    public static function save_content(
+        stdClass $instance,
+        string $structureid,
+        string $action,
+        array $content,
+        int $userid
+    ): array {
         global $DB;
         $row = $DB->get_record(
-            'aianatomy_structure', ['aianatomyid' => $instance->id, 'structureid' => $structureid],
-            '*', MUST_EXIST
+            'aianatomy_structure',
+            ['aianatomyid' => $instance->id, 'structureid' => $structureid],
+            '*',
+            MUST_EXIST
         );
         $pack = pack::get($instance->pack);
         $now = time();
@@ -1512,12 +1565,20 @@ class manager {
      * @param string $lang language of the draft ('' = the activity language)
      * @param string $name translated structure name (translations only)
      */
-    public static function store_draft(stdClass $instance, string $structureid, array $content, string $model,
-            string $lang = '', string $name = ''): void {
+    public static function store_draft(
+        stdClass $instance,
+        string $structureid,
+        array $content,
+        string $model,
+        string $lang = '',
+        string $name = ''
+    ): void {
         global $DB;
         $row = $DB->get_record(
-            'aianatomy_structure', ['aianatomyid' => $instance->id, 'structureid' => $structureid],
-            '*', MUST_EXIST
+            'aianatomy_structure',
+            ['aianatomyid' => $instance->id, 'structureid' => $structureid],
+            '*',
+            MUST_EXIST
         );
         $draft = pack::clean_content($content);
         if ($name !== '') {
@@ -1577,7 +1638,9 @@ class manager {
                         strip_tags((string)($data['explanation'] ?? '')),
                         PARAM_TEXT
                     )
-                ), 0, 1000
+                ),
+                0,
+                1000
             ),
             'status' => $status,
             'timemodified' => time(),
@@ -1587,8 +1650,10 @@ class manager {
         }
         if (!empty($data['id'])) {
             $existing = $DB->get_record(
-                'aianatomy_question', ['id' => (int)$data['id'], 'aianatomyid' => $instance->id],
-                '*', MUST_EXIST
+                'aianatomy_question',
+                ['id' => (int)$data['id'], 'aianatomyid' => $instance->id],
+                '*',
+                MUST_EXIST
             );
             $record->id = $existing->id;
             $record->sortorder = $existing->sortorder;

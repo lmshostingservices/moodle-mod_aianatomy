@@ -234,7 +234,7 @@ export default class Voice {
             }
             const a = new Audio(url);
             this.audio = a;
-            const done = (error) => {
+            const settle = (error) => {
                 a.onended = a.onerror = a.onpause = a.onplaying = null;
                 if (error && token === this.token) {
                     reject(error);
@@ -242,15 +242,15 @@ export default class Voice {
                     resolve();
                 }
             };
-            a.onended = () => done();
-            a.onerror = () => done(new Error('voiceaudioerror:' + (a.error ? a.error.code : 'unknown')));
+            a.onended = () => settle();
+            a.onerror = () => settle(new Error('voiceaudioerror:' + (a.error ? a.error.code : 'unknown')));
             // A muted card pauses its clip; only a real stop (or the browser) ends it.
-            a.onpause = () => (this.muted && token === this.token ? null : done());
+            a.onpause = () => (this.muted && token === this.token ? null : settle());
             a.onplaying = () => this.listeners.forEach((fn) => fn());
             try {
-                a.play().catch((error) => done(error));
+                a.play().catch((error) => settle(error));
             } catch (error) {
-                done(error);
+                settle(error);
             }
         });
     }

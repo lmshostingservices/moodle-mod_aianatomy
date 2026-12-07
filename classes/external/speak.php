@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 namespace mod_aianatomy\external;
 
 use core_external\external_function_parameters;
@@ -59,8 +60,13 @@ class speak extends base {
      * @param bool $prefetch
      * @return array
      */
-    public static function execute(int $cmid, string $text, string $sig, string $speed = 'normal',
-            bool $prefetch = false): array {
+    public static function execute(
+        int $cmid,
+        string $text,
+        string $sig,
+        string $speed = 'normal',
+        bool $prefetch = false
+    ): array {
         $params = self::validate_parameters(
             self::execute_parameters(),
             ['cmid' => $cmid, 'text' => $text, 'sig' => $sig, 'speed' => $speed, 'prefetch' => $prefetch]
@@ -77,7 +83,12 @@ class speak extends base {
         // (saving answers, finishing an attempt) are not blocked while audio or text is generated.
         \core\session\manager::write_close();
         $result = voice::speak(
-            $instance, $context, $params['text'], $params['sig'], $params['speed'], $generate,
+            $instance,
+            $context,
+            $params['text'],
+            $params['sig'],
+            $params['speed'],
+            $generate,
             $teacher && $params['prefetch']
         );
         if ($result['missing'] && !$result['clips'] && !$result['pending']) {

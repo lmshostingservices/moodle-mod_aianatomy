@@ -55,7 +55,8 @@ $PAGE->requires->js_call_amd('mod_aianatomy/editor', 'init', ['#aa-editor-' . $c
 
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template(
-    'mod_aianatomy/editor', [
+    'mod_aianatomy/editor',
+    [
         'uniqid' => 'aa-editor-' . $cm->id,
         'name' => format_string($instance->name, true, ['context' => $context]),
         'config' => json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),

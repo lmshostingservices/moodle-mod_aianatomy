@@ -45,7 +45,10 @@ class submit_quiz extends base {
                             'token' => new external_value(PARAM_ALPHANUM, 'Question token'),
                             'option' => new external_value(PARAM_INT, 'Chosen option as displayed, -1 for none'),
                         ]
-                    ), 'Answers', VALUE_DEFAULT, []
+                    ),
+                    'Answers',
+                    VALUE_DEFAULT,
+                    []
                 ),
             ]
         );

@@ -82,7 +82,9 @@ abstract class base extends external_api {
                 'text' => new external_value(PARAM_TEXT, 'Plain text to speak (exactly as signed)'),
                 'speed' => new external_value(PARAM_ALPHA, 'normal or slow'),
                 'sig' => new external_value(PARAM_ALPHANUM, 'Signature'),
-            ], 'Voiceover item', $required
+            ],
+            'Voiceover item',
+            $required
         );
     }
 }

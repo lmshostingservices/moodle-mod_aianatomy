@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
 <libraries>
   <library>
-    <location>amd/src/three.js</location>
+    <location>amd/src/three.LICENSE.txt</location>
     <name>three.js (with OrbitControls and GLTFLoader)</name>
-    <description>JavaScript 3D library used to render the anatomy models.</description>
+    <description>JavaScript 3D library used to render the anatomy models. Code: amd/src/three.js (bundled as shipped, with a header that excludes it from linting), built into amd/build/three.min.js; licence text in amd/src/three.LICENSE.txt.</description>
     <version>0.186.1</version>
     <license>MIT</license>
     <licenseversion></licenseversion>

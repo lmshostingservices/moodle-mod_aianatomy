@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 namespace mod_aianatomy;
 
 use mod_aianatomy\local\ai\generator;
@@ -120,6 +121,12 @@ final class voice_test extends \advanced_testcase {
         $this->assertSame(5, $r['retryafter']);
         $this->assertSame([], $r['clips']);
         $this->assertSame(1, $DB->count_records('aianatomy_job'));
+        // Retry-After is honoured: asking again at once sends nothing.
+        $r = voice::speak($instance, $context, $item['text'], $item['sig'], 'normal', true);
+        $this->assertTrue($r['pending']);
+        $this->assertCount(1, $requests);
+        // Once the wait is over, the job is polled with the same key and body.
+        $DB->set_field('aianatomy_job', 'retryafter', time() - 1);
         $r = voice::speak($instance, $context, $item['text'], $item['sig'], 'normal', true);
         $this->assertFalse($r['pending']);
         $this->assertCount(1, $r['clips']);
@@ -150,9 +157,9 @@ final class voice_test extends \advanced_testcase {
         set_config('ttscapabilities', json_encode(['time' => time(), 'locales' => null]), 'mod_aianatomy');
         [$instance, $context] = $this->setup_voice();
         $item = voice::item($instance, 'Scaphoid');
-        // 409 and 410 are covered by test_failed_marker (they leave a marker instead of deleting the job).
-        foreach ([401 => 'aiauth', 403 => 'voicenoentitlement', 402 => 'ainocredits', 404 => 'voicenotavailable',
-                413 => 'lmslabsinvalid', 422 => 'lmslabsinvalid'] as $status => $code) {
+        // 409 and 410 are covered by test_failed_marker; 413 and 422 (invalid text) also leave a marker, below.
+        $codes = [401 => 'aiauth', 403 => 'voicenoentitlement', 402 => 'ainocredits', 404 => 'voicenotavailable'];
+        foreach ($codes as $status => $code) {
             $calls = 0;
             lmslabs::$transport = function () use (&$calls, $status) {
                 $calls++;
@@ -166,6 +173,25 @@ final class voice_test extends \advanced_testcase {
             }
             $this->assertSame(1, $calls);
             $this->assertSame(0, $DB->count_records('aianatomy_job'));
+        }
+        // Invalid text is final for that text: reported once, then the marker stops automatic re-sends.
+        foreach ([413, 422] as $status) {
+            $calls = 0;
+            lmslabs::$transport = function () use (&$calls, $status) {
+                $calls++;
+                return [$status, [], '{"code":"X"}'];
+            };
+            for ($i = 0; $i < 2; $i++) {
+                try {
+                    voice::speak($instance, $context, $item['text'], $item['sig'], 'normal', true);
+                    $this->fail('Expected an exception for ' . $status);
+                } catch (\moodle_exception $e) {
+                    $this->assertSame('lmslabsinvalid', $e->errorcode);
+                }
+            }
+            $this->assertSame(1, $calls);
+            $this->assertSame(1, \mod_aianatomy\local\ai\jobs::failed_speech((int)$instance->id));
+            $DB->delete_records('aianatomy_job');
         }
     }
 
@@ -224,7 +250,8 @@ final class voice_test extends \advanced_testcase {
                     'content' => array_map(fn($v) => 'DE ' . $v, $body['source']['content']),
                     'questions' => array_map(
                         fn($q) => ['ref' => $q['ref'], 'text' => 'DE ' . $q['text'],
-                        'options' => $q['options'], 'explanation' => 'DE'], $body['source']['questions']
+                        'options' => $q['options'], 'explanation' => 'DE'],
+                        $body['source']['questions']
                     )];
             } else {
                 $reply = ['latin' => 'Os', 'pronunciation' => '', 'origin' => '', 'location' => '', 'description' => 'D',
@@ -305,7 +332,8 @@ final class voice_test extends \advanced_testcase {
         // Only English library questions exist: they are used until German ones are approved.
         $this->assertNotEmpty(manager::student_questions($instance));
         $q = manager::save_question(
-            $instance, ['structureid' => 'skeletal_hand_right_scaphoid', 'kind' => 'function',
+            $instance,
+            ['structureid' => 'skeletal_hand_right_scaphoid', 'kind' => 'function',
             'text' => 'Welcher Handwurzelknochen bricht am häufigsten?', 'options' => ['Kahnbein', 'Mondbein'],
             'answer' => 0, 'explanation' => '', 'status' => 'approved']
         );
@@ -403,7 +431,8 @@ final class voice_test extends \advanced_testcase {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course();
         $module = $this->getDataGenerator()->create_module(
-            'aianatomy', ['course' => $course->id, 'voice' => 0,
+            'aianatomy',
+            ['course' => $course->id, 'voice' => 0,
             'voiceplaces' => 'cards']
         );
         $this->assertSame(1, (int)$DB->get_field('aianatomy', 'voice', ['id' => $module->id]));
@@ -428,8 +457,10 @@ final class voice_test extends \advanced_testcase {
         };
         $r = voice::prepare($instance, $context, 600);
         $this->assertSame('incomplete', $r['state']);
-        $this->assertSame(1, $r['blocked']);
-        $this->assertSame($r['total'] - 1, $r['ready']);
+        // The failed clip and the other clips of its card are held (a card never plays in part); the rest are ready.
+        $this->assertGreaterThanOrEqual(1, $r['blocked']);
+        $this->assertLessThan($r['total'], $r['blocked']);
+        $this->assertSame($r['total'] - $r['blocked'], $r['ready']);
         $this->assertSame('lmslabsexpired', $r['error']);
         $this->assertSame('lmslabsexpired', $DB->get_field('aianatomy', 'voiceerror', ['id' => $instance->id]));
         $before = $calls;
@@ -483,10 +514,14 @@ final class voice_test extends \advanced_testcase {
     public function test_card_text_reads_pronunciation(): void {
         $this->resetAfterTest();
         $text = voice::card_text(
-            'Scaphoid', 'Os scaphoideum', ['pronunciation' => 'SKAF-oyd', 'function' => 'It links the rows.'],
+            'Scaphoid',
+            'Os scaphoideum',
+            ['pronunciation' => 'SKAF-oyd', 'function' => 'It links the rows.'],
             [['type' => 'articulates_with', 'name' => 'Lunate']]
         );
-        $this->assertStringContainsString('SKAF-oyd', $text);
+        // The respelling is for reading; the voice says the real term instead.
+        $this->assertStringContainsString(get_string('voice_sayit', 'mod_aianatomy', 'Scaphoid'), $text);
+        $this->assertStringNotContainsString('SKAF-oyd', $text);
         $this->assertStringContainsString('Os scaphoideum', $text);
         $this->assertStringContainsString('It links the rows', $text);
         $this->assertStringContainsString('Lunate', $text);
@@ -501,7 +536,8 @@ final class voice_test extends \advanced_testcase {
         $this->resetAfterTest();
         [$instance] = $this->setup_voice();
         $id = $DB->insert_record(
-            'aianatomy_job', (object)['aianatomyid' => $instance->id, 'operation' => 'speech',
+            'aianatomy_job',
+            (object)['aianatomyid' => $instance->id, 'operation' => 'speech',
             'target' => 'abc', 'idemkey' => 'aa-' . str_repeat('x', 40), 'body' => '{}', 'meta' => null, 'retryafter' => 0,
             'timecreated' => time() - 5 * DAYSECS, 'timemodified' => time() - 5 * DAYSECS]
         );

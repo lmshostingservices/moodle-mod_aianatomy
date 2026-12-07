@@ -1,5 +1,11 @@
 # AI Anatomy (mod_aianatomy)
 
+## Summary
+
+A Moodle activity for learning anatomy on a verified 3D model, with study, practice and graded test modes and teacher-approved AI teaching text.
+
+## Description
+
 AI Anatomy is a Moodle activity for learning anatomy on a real, verified 3D model. Students click a region to zoom in, and its bones separate (exploded view) so each one can be studied, practised and tested.
 
 **The AI does not decide the anatomy.** The shape, position and identity of every structure come from a verified dataset (BodyParts3D, with FMA ontology IDs). AI only drafts the teaching text and quiz questions, and nothing it writes reaches students until a teacher approves it.

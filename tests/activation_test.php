@@ -170,7 +170,8 @@ final class activation_test extends \advanced_testcase {
         $body = $this->sent('/api/plugin-unlock')[0]['body'];
         $this->assertSame(
             ['pluginId' => 'aianatomy', 'pluginComponent' => 'mod_aianatomy', 'siteId' => 'site-42',
-            'apiKey' => 'secret-key-123', 'releaseSha256' => self::SHA, 'expectedCredits' => 50], $body
+            'apiKey' => 'secret-key-123', 'releaseSha256' => self::SHA, 'expectedCredits' => 50],
+            $body
         );
         $this->assertIsInt($body['expectedCredits']);
         $this->assertNull(unlock::pending());

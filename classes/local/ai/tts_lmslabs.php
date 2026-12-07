@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 namespace mod_aianatomy\local\ai;
 
 use mod_aianatomy\local\credentials;
@@ -73,7 +74,8 @@ class tts_lmslabs {
         }
         return json_encode(
             ['text' => $text, 'locale' => $locale, 'voice' => $voice,
-            'speed' => $speed === 'slow' ? 'slow' : 'normal'], JSON_UNESCAPED_UNICODE
+            'speed' => $speed === 'slow' ? 'slow' : 'normal'],
+            JSON_UNESCAPED_UNICODE
         );
     }
 
@@ -91,7 +93,10 @@ class tts_lmslabs {
                 'credits' => '0', 'balance' => '', 'requestid' => ''];
         }
         [$status, $headers, $body] = lmslabs::send(
-            'POST', self::endpoint(), $job->body, 'audio/mpeg, application/json',
+            'POST',
+            self::endpoint(),
+            $job->body,
+            'audio/mpeg, application/json',
             $job->idemkey
         );
         $o = lmslabs::outcome($status, $headers, $body, 'voice');
@@ -139,10 +144,12 @@ class tts_lmslabs {
             // Keep the last good catalogue (or none); try again in an hour, not on every page.
             $keep = is_array($cached) ? ($cached['locales'] ?? null) : null;
             set_config(
-                'ttscapabilities', json_encode(
+                'ttscapabilities',
+                json_encode(
                     ['time' => time() - self::CAPSCACHE + HOURSECS,
                     'locales' => $keep]
-                ), 'mod_aianatomy'
+                ),
+                'mod_aianatomy'
             );
             return $keep ?: null;
         }
@@ -188,8 +195,10 @@ class tts_lmslabs {
                 } else if (isset($node['name']) || isset($node['shortName']) || isset($node['voice'])) {
                     $add($locale, $node);
                 }
-            } else if (isset($node['name']) && is_string($node['name'])
-                    && preg_match('/^([a-z]{2,3}-[A-Z]{2})-Chirp3-HD-/', $node['name'], $m)) {
+            } else if (
+                isset($node['name']) && is_string($node['name'])
+                    && preg_match('/^([a-z]{2,3}-[A-Z]{2})-Chirp3-HD-/', $node['name'], $m)
+            ) {
                 $add($m[1], $node['name']);
             }
             foreach ($node as $k => $child) {

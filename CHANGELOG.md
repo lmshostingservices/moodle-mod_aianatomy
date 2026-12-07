@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 - 2026-12-07
+
+- Code-quality release: passes Moodle's plugin checks (coding style, documentation comments, stylesheet). No changes to features or settings.
+- The JavaScript is rebuilt from its source with Moodle's own build tools, including the bundled three.js (same three.js version). The three.js licence text is now included (amd/src/three.LICENSE.txt).
+- Stylesheet sizes that used min() and clamp() are written as width with minimum and maximum sizes, which give the same layout.
+- Automated voiceover tests are updated to match how voiceover has worked since 1.2.11 to 1.2.14 (Retry-After waits, invalid text kept as a failed clip, a card with a failed clip held as a whole, pronunciation spoken as the real word). Only the tests changed.
+
 ## 1.3.0 (2026-11-26)
 
 - **Bring your own AI.** With an LMS Labs Bring your own AI licence, writing (library content, questions, translations and group translations) follows Text and voiceover follows Voice in AI Grader Central Config. Parts set to the site's own AI run from the site straight to the provider and use no LMS Labs credits; parts left on credits work as before. The LMS Labs text route's request checks, extra instruction, response schemas and result checks are ported into the plugin and were compared with the service's code on 17,000 generated cases with no differences. A Google voice key uses the same Chirp 3 HD voices, an OpenAI key the closest OpenAI voice.

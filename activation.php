@@ -46,12 +46,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !in_array($action, ['check'
 }
 require_sesskey();
 
-/**
- * A balance for display.
- *
- * @param array $state
- * @return string
- */
+// A balance for display.
 $balancetext = function (array $state) use ($str): string {
     if (!empty($state['unlimited'])) {
         return $str('act_balance_unlimited');
@@ -60,12 +55,7 @@ $balancetext = function (array $state) use ($str): string {
         : $str('act_balance_unknown');
 };
 
-/**
- * A readable error (never contains request data).
- *
- * @param string $error
- * @return string
- */
+// A readable error (never contains request data).
 $errortext = function (string $error) use ($str): string {
     if ($error === 'nocredentials' || $error === 'network') {
         return $str('act_err_' . $error);
@@ -73,24 +63,12 @@ $errortext = function (string $error) use ($str): string {
     return $error;
 };
 
-/**
- * Why unlocking is not offered.
- *
- * @param string $blocked
- * @param array $state
- * @param array $release
- * @return string
- */
+// Why unlocking is not offered.
 $blockedtext = function (string $blocked, array $state, array $release) use ($str): string {
     return $str('act_blocked_' . $blocked);
 };
 
-/**
- * Why the release/price is not confirmed.
- *
- * @param array $release
- * @return string
- */
+// Why the release/price is not confirmed.
 $reasontext = function (array $release) use ($str): string {
     $a = $release['reason'] === 'mode' ? $release['mode'] : $release['availability'];
     return $str('act_reason_' . $release['reason'], s($a !== '' ? $a : '-'));
@@ -104,7 +82,10 @@ if ($action === 'check') {
         $msg .= ' ' . $str('act_msg_resolved_' . $state['resolved']);
     }
     redirect(
-        $pageurl, $msg, null, $state['status'] === 'unknown' ? \core\output\notification::NOTIFY_WARNING
+        $pageurl,
+        $msg,
+        null,
+        $state['status'] === 'unknown' ? \core\output\notification::NOTIFY_WARNING
         : \core\output\notification::NOTIFY_SUCCESS
     );
 }
@@ -197,7 +178,8 @@ if ($action === 'review') {
     }
     $release = $r['release'];
     $confirmurl = new moodle_url(
-        $pageurl, ['action' => 'unlock', 'confirm' => 1, 'expected' => $release['price'],
+        $pageurl,
+        ['action' => 'unlock', 'confirm' => 1, 'expected' => $release['price'],
         'sha' => $release['sha']]
     );
     $warning = $r['warning'] === 'insufficient' ? ' ' . $str(
@@ -205,7 +187,8 @@ if ($action === 'review') {
         ['price' => $release['price'], 'balance' => $balancetext($r['state'])]
     ) : '';
     $message = $str(
-        'act_confirm', [
+        'act_confirm',
+        [
             'price' => $release['price'],
             'balance' => $balancetext($r['state']),
             'release' => ($release['version'] !== '' ? $release['version'] . ', ' : '') . 'SHA-256 ' . $release['sha'],
@@ -268,10 +251,12 @@ if ($release['ok']) {
         . html_writer::div(
             s(
                 $str(
-                    'act_release', ['version' => $release['version'] !== '' ? $release['version'] : '-',
+                    'act_release',
+                    ['version' => $release['version'] !== '' ? $release['version'] : '-',
                     'sha' => $release['sha']]
                 )
-            ), 'text-muted small'
+            ),
+            'text-muted small'
         );
 } else {
     $pricecell = s($str('act_price_unavailable', $reasontext($release)));
@@ -288,7 +273,8 @@ echo html_writer::table($table);
 if ($pending) {
     echo $OUTPUT->notification(
         $str('act_pendingnote', userdate($pending['time'])) . ' ' . $str('act_blocked_pending'),
-        \core\output\notification::NOTIFY_WARNING, false
+        \core\output\notification::NOTIFY_WARNING,
+        false
     );
 }
 
@@ -307,7 +293,9 @@ if ($source === 'missing') {
 $check = new single_button(new moodle_url($pageurl, ['action' => 'check']), $str('act_check'), 'post');
 $check->disabled = $source === 'missing';
 $buy = new single_button(
-    new moodle_url($pageurl, ['action' => 'review']), $str('act_unlock'), 'post',
+    new moodle_url($pageurl, ['action' => 'review']),
+    $str('act_unlock'),
+    'post',
     single_button::BUTTON_PRIMARY
 );
 $buy->disabled = $blocked !== '';
@@ -318,10 +306,12 @@ if ($blocked !== '') {
     echo html_writer::div(
         s(
             $str(
-                'act_warn_insufficient', ['price' => $release['price'],
+                'act_warn_insufficient',
+                ['price' => $release['price'],
                 'balance' => $balancetext($state)]
             )
-        ), 'text-warning mt-2'
+        ),
+        'text-warning mt-2'
     );
 }
 echo $OUTPUT->footer();
